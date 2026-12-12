@@ -53,6 +53,85 @@
       cursor: pointer;
     }
 
+    /* Zone d'affichage et d'impression du cadran */
+    #zoneImpressionCadran {
+      display: none;
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .cadran-feuille-a4 {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 210 / 297;
+      background-image: url("REF3ABF007.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      box-sizing: border-box;
+      padding: 30px 40px;
+    }
+
+    .cadran-header-overlay {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 90px;
+      border-bottom: 1px solid rgba(198, 156, 83, 0.35);
+      padding-bottom: 12px;
+    }
+
+    .cadran-logo-wrapper {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      border: 1.5px solid #c69c53;
+      background-color: #ffffff;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cadran-logo-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .cadran-logo-placeholder {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 18px;
+      color: #875c36;
+    }
+
+    .cadran-footer-overlay {
+      position: absolute;
+      bottom: 24px;
+      left: 40px;
+      right: 40px;
+      text-align: center;
+      font-size: 10px;
+      color: #5c442c;
+      line-height: 1.35;
+    }
+
+    .cadran-footer-line {
+      font-weight: 600;
+      margin-bottom: 4px;
+      letter-spacing: 0.05em;
+    }
+
+    .cadran-footer-ethics {
+      font-size: 8.5px;
+      color: #7c6249;
+      opacity: 0.85;
+    }
+
     @media print {
       @page {
         size: A4 portrait;
@@ -65,10 +144,42 @@
       body {
         background: #ffffff !important;
         padding: 0 !important;
+        margin: 0 !important;
       }
       .masquer-impression {
         display: none !important;
       }
+
+      body.mode-impression-cadran {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      body.mode-impression-cadran #espacePraticienConnecte,
+      body.mode-impression-cadran #ecranConnexionPraticien,
+      body.mode-impression-cadran #enteteApplication {
+        display: none !important;
+      }
+      body.mode-impression-cadran #zoneImpressionCadran {
+        display: block !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body.mode-impression-cadran .cadran-feuille-a4 {
+        width: 210mm !important;
+        height: 297mm !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+      }
+
+      body:not(.mode-impression-cadran) #zoneImpressionCadran {
+        display: none !important;
+      }
+
       .feuille-page {
         box-shadow: none !important;
         border: 1px solid #e5e7eb !important;
@@ -158,7 +269,7 @@
 
     <!-- NAVIGATION PAR ONGLETS -->
     <nav id="navigationPrincipale" class="masquer-impression sticky top-[76px] lg:top-[84px] z-20 bg-white border-b border-stone-200 shadow-sm">
-      <div class="max-w-6xl mx-auto grid grid-cols-2 sm:grid-cols-4 text-xs lg:text-sm font-semibold text-stone-600">
+      <div class="max-w-6xl mx-auto grid grid-cols-2 sm:grid-cols-5 text-xs lg:text-sm font-semibold text-stone-600">
         <button type="button" id="boutonOngletSaisie" onclick="changerOnglet('saisie')" class="py-3.5 px-2 border-b-2 border-[#311d3f] text-[#311d3f] flex items-center justify-center gap-1.5">
           <span>1. Saisie lecture</span>
         </button>
@@ -168,8 +279,11 @@
         <button type="button" id="boutonOngletDossiers" onclick="changerOnglet('dossiers')" class="py-3.5 px-2 border-b-2 border-transparent flex items-center justify-center gap-1.5">
           <span>3. Dossiers (<span id="compteurDossiers">0</span>)</span>
         </button>
-        <button type="button" id="boutonOngletPersonnalisation" onclick="changerOnglet('personnalisation')" class="py-3.5 px-2 border-b-2 border-transparent flex items-center justify-center gap-1.5">
-          <span>4. Personnalisation</span>
+        <button type="button" id="boutonOngletCadran" onclick="changerOnglet('cadran')" class="py-3.5 px-2 border-b-2 border-transparent flex items-center justify-center gap-1.5">
+          <span>4. Cadran radiesthésie</span>
+        </button>
+        <button type="button" id="boutonOngletPersonnalisation" onclick="changerOnglet('personnalisation')" class="col-span-2 sm:col-span-1 py-3.5 px-2 border-b-2 border-transparent flex items-center justify-center gap-1.5">
+          <span>5. Personnalisation</span>
         </button>
       </div>
     </nav>
@@ -290,7 +404,7 @@
             </div>
 
             <div class="grid grid-cols-2 lg:grid-cols-1 gap-2 pt-1">
-              <button type="button" onclick="window.print()" class="py-3 px-4 rounded-xl bg-[#311d3f] hover:opacity-95 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition">
+              <button type="button" onclick="imprimerRapportBilan()" class="py-3 px-4 rounded-xl bg-[#311d3f] hover:opacity-95 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition">
                 <span>Télécharger / Imprimer PDF</span>
               </button>
               <button type="button" onclick="copierLienPartage()" class="py-3 px-4 rounded-xl bg-[#f6efe2] hover:bg-[#efe3cc] text-[#7a5821] border border-[#e2c285] text-xs font-semibold flex items-center justify-center gap-1.5 transition">
@@ -364,15 +478,39 @@
     </main>
 
     <!-- ========================================================= -->
-    <!-- VUE 4 : PERSONNALISATION THÉRAPEUTE & SCRIPT GOOGLE         -->
+    <!-- VUE 4 : CADRAN DE RADIESTHÉSIE IMPRIMABLE                  -->
+    <!-- ========================================================= -->
+    <main id="vueCadran" class="hidden masquer-impression max-w-5xl mx-auto px-4 lg:px-8 pt-5 pb-10 space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="police-titre text-2xl font-bold text-[#311d3f]">Cadran de radiesthésie personnalisable</h2>
+          <p class="text-xs text-stone-500 mt-0.5">
+            Utilise automatiquement votre logo et vos coordonnées enregistrées dans « 5. Personnalisation ».
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="changerOnglet('personnalisation')" class="px-3.5 py-2.5 rounded-xl bg-[#f6efe2] hover:bg-[#efe3cc] text-[#7a5821] border border-[#e2c285] text-xs font-bold transition">
+            Modifier mes infos
+          </button>
+          <button type="button" onclick="imprimerCadranRadieshtesie()" class="px-4 py-2.5 rounded-xl bg-[#311d3f] hover:opacity-95 text-white text-xs font-bold shadow transition">
+            🖨 Imprimer le cadran (A4)
+          </button>
+        </div>
+      </div>
+
+      <div id="apercuCadranEcran" class="bg-white rounded-3xl p-3 sm:p-6 shadow-md border border-stone-200/90 flex justify-center overflow-x-auto"></div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VUE 5 : PERSONNALISATION THÉRAPEUTE & SCRIPT GOOGLE         -->
     <!-- ========================================================= -->
     <main id="vuePersonnalisation" class="hidden masquer-impression max-w-5xl mx-auto px-4 lg:px-8 pt-5 pb-10 space-y-5">
 
       <!-- BLOC 1 : IDENTITÉ DU PRATICIEN, LOGO & COORDONNÉES DE PROSPECTION -->
       <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 space-y-4">
         <div>
-          <h2 class="police-titre text-2xl font-bold text-[#311d3f]">Personnalisation de votre espace &amp; de vos rapports</h2>
-          <p class="text-xs text-stone-500 mt-0.5">Votre logo, votre adresse, votre téléphone, votre site web et votre page Facebook apparaissent sur le rapport remis au client (y compris en PDF).</p>
+          <h2 class="police-titre text-2xl font-bold text-[#311d3f]">Personnalisation de votre espace, de vos rapports &amp; de votre cadran</h2>
+          <p class="text-xs text-stone-500 mt-0.5">Votre logo, votre adresse, votre téléphone, votre site web et votre page Facebook apparaissent sur le rapport client et sur le cadran de radiesthésie.</p>
         </div>
 
         <div class="p-4 rounded-2xl bg-[#faf8f5] border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -494,6 +632,42 @@
 
   </div>
 
+  <!-- ZONE DÉDIÉE À L'IMPRESSION ISOLÉE DU CADRAN DE RADIESTHÉSIE -->
+  <div id="zoneImpressionCadran">
+    <div class="cadran-feuille-a4">
+      <!-- En-tête dynamique -->
+      <div class="cadran-header-overlay">
+        <div class="flex items-center gap-3.5">
+          <div id="cadranLogoConteneur" class="cadran-logo-wrapper"></div>
+          <div>
+            <p id="cadranTitreCabinet" class="text-[10px] uppercase tracking-[0.2em] text-[#875c36] font-bold"></p>
+            <h1 id="cadranNomPraticien" class="police-titre text-2xl font-bold text-[#241e18] leading-tight mt-0.5"></h1>
+            <p id="cadranAccroche" class="text-[10.5px] text-stone-600 font-medium"></p>
+          </div>
+        </div>
+        <div class="text-right">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#f6efe2] border border-[#d6be90] text-[9.5px] font-bold uppercase tracking-wider text-[#7a5821]">
+            Cadran de Radiesthésie
+          </span>
+          <p id="cadranCoordonnees" class="text-[10px] text-stone-600 mt-1 max-w-[280px] leading-tight"></p>
+        </div>
+      </div>
+
+      <!-- Titre centré sous l'en-tête dans l'espace libre au-dessus du cadran -->
+      <div class="absolute top-[138px] left-0 right-0 text-center">
+        <h2 class="police-titre text-[22px] font-bold tracking-wide text-[#311d3f]">
+          CADRAN DE RADIESTHÉSIE • BILAN ÉNERGÉTIQUE
+        </h2>
+      </div>
+
+      <!-- Pied de page dynamique -->
+      <div class="cadran-footer-overlay">
+        <div id="cadranFooterMention" class="cadran-footer-line"></div>
+        <div id="cadranFooterEthique" class="cadran-footer-ethics"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODÈLE DE SCRIPT GOOGLE APPS SCRIPT POUR LE COMPTE GOOGLE DU PRATICIEN -->
   <textarea id="modeleScriptBilanGoogle" class="hidden">// Code.gs — Stockage des Bilans Énergétiques & Page Visiteur sur le compte Google du praticien
 // Déployer en Application Web : Exécuter en tant que "Moi" / Qui a accès : "Tout le monde"
@@ -591,7 +765,7 @@ function construirePageVisiteurHtml(bilan) {
       '</div></div>' +
     (bilan.syntheseRessenti ? '<div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;border:1px solid #e7e5e4;"><div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#7a5821;margin-bottom:6px;">Synthèse du ressenti — ' + echapper(perso.nomPraticien || '') + '</div><p style="margin:0;font-size:14px;line-height:1.55;font-style:italic;">« ' + echapper(bilan.syntheseRessenti) + ' »</p></div>' : '') +
     lignesChakras +
-    (bilan.pisteAccompagnement ? '<div style="background:#f6efe2;border-left:4px solid #c69c53;border-radius:12px;padding:14px;margin:14px 0;"><div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#7a5821;">Piste d\'accompagnement suggérée</div><div style="font-size:14px;font-weight:700;margin-top:4px;">' + echapper(bilan.pisteAccompagnement) + '</div></div>' : '') +
+    (bilan.pisteAccompagnement ? '<div style="background:#f6efe2;border-left:4px solid #c69c53;border-radius:12px;padding:14px;margin:14px 0;"><div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#7a5821;">Piste d'accompagnement suggérée</div><div style="font-size:14px;font-weight:700;margin-top:4px;">' + echapper(bilan.pisteAccompagnement) + '</div></div>' : '') +
     '<div style="background:#311d3f;color:#fff;border-radius:18px;padding:18px;margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">' + logoHtml +
       '<div><div style="font-size:16px;font-weight:700;color:#f6e3ba;">' + echapper(perso.nomPraticien || '') + '</div>' +
       (coordonnees ? '<div style="font-size:12px;opacity:0.9;margin-top:4px;">' + coordonnees + '</div>' : '') +
@@ -623,7 +797,7 @@ function doGet(e) {
   if (params.id) {
     const bilan = trouverBilanParId(info.feuille, params.id);
     if (!bilan) {
-      return HtmlService.createHtmlOutput('<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><body style="font-family:sans-serif;padding:24px;"><h2>Bilan introuvable</h2><p>Ce bilan n\'est pas encore synchronisé ou la référence est invalide.</p></body></html>');
+      return HtmlService.createHtmlOutput('<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><body style="font-family:sans-serif;padding:24px;"><h2>Bilan introuvable</h2><p>Ce bilan n'est pas encore synchronisé ou la référence est invalide.</p></body></html>');
     }
     return HtmlService.createHtmlOutput(construirePageVisiteurHtml(bilan))
       .setTitle('Bilan Énergétique — ' + (bilan.prenom || ''))
@@ -807,7 +981,7 @@ function doPost(e) {
       }
     ];
 
-    const SENS_PENDULE = ["Horaire", "Antihoraire", "Oscillant", "Immobile"];
+    const SENS_PENDULE = ["Horaire", "Antihoraire"];
     let sessionPraticien = null;
     let bilanCourant = null;
     let modeComparatifActif = false;
@@ -967,6 +1141,7 @@ function doPost(e) {
       chargerChampsPersonnalisation();
       peuplerSelectPistes();
       construireCartesChakrasSaisie();
+      rendreCadranRadieshtesie();
       actualiserListeDossiers();
       actualiserVoyantSynchronisation();
       synchroniserTousLesDossiers(false);
@@ -976,6 +1151,7 @@ function doPost(e) {
       sessionPraticien = null;
       bilanCourant = null;
       logoTemporaireDataUrl = "";
+      document.body.classList.remove("mode-impression-cadran");
       const champMdp = document.getElementById("champMotDePassePraticien");
       champMdp.value = "";
       champMdp.type = "password";
@@ -1129,6 +1305,7 @@ function doPost(e) {
         document.getElementById("champLieu").value = nouvellePerso.lieuDefaut;
       }
       peuplerSelectPistes();
+      rendreCadranRadieshtesie();
       if (bilanCourant) {
         bilanCourant.profilPraticien = nouvellePerso;
         afficherRapportComplet(bilanCourant);
@@ -1174,6 +1351,76 @@ function doPost(e) {
       afficherRapportComplet(bilanCourant);
       changerOnglet("rapport");
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ========================================================= */
+    /* CADRAN DE RADIESTHÉSIE HD + SUPERPOSITION PERSONNALISÉE   */
+    /* ========================================================= */
+    function rendreCadranRadieshtesie() {
+      const profil = obtenirPersonnalisation();
+
+      const logoConteneur = document.getElementById("cadranLogoConteneur");
+      if (logoConteneur) {
+        if (profil.logoDataUrl) {
+          logoConteneur.innerHTML = '<img src="' + profil.logoDataUrl + '" alt="Logo" class="cadran-logo-img">';
+        } else {
+          logoConteneur.innerHTML = '<span class="cadran-logo-placeholder">LG</span>';
+        }
+      }
+
+      const elTitre = document.getElementById("cadranTitreCabinet");
+      if (elTitre) elTitre.innerText = profil.nomCabinet || "ESPACE BIEN-ÊTRE";
+
+      const elNom = document.getElementById("cadranNomPraticien");
+      if (elNom) elNom.innerText = profil.nomPraticien || "Praticien";
+
+      const elAccroche = document.getElementById("cadranAccroche");
+      if (elAccroche) elAccroche.innerText = profil.accroche || "Accompagnement énergétique & harmonisation";
+
+      const coordonnees = [
+        profil.adresseCabinet,
+        profil.telephone,
+        profil.siteWeb,
+        profil.pageFacebook
+      ].map(function(v) { return String(v || "").trim(); }).filter(Boolean).join(" • ");
+      const elCoord = document.getElementById("cadranCoordonnees");
+      if (elCoord) elCoord.innerText = coordonnees;
+
+      const footerLine = [
+        "Bilan Énergétique",
+        "Consultation & Mesure au Pendule",
+        profil.nomPraticien
+      ].filter(Boolean).join(" • ");
+      const elFooterLine = document.getElementById("cadranFooterMention");
+      if (elFooterLine) elFooterLine.innerText = footerLine;
+
+      const elFooterEthique = document.getElementById("cadranFooterEthique");
+      if (elFooterEthique) elFooterEthique.innerText = profil.mentionEthique || MENTION_ETHIQUE_PAR_DEFAUT;
+
+      const zonePrint = document.getElementById("zoneImpressionCadran");
+      const apercuEcran = document.getElementById("apercuCadranEcran");
+      if (apercuEcran && zonePrint) {
+        apercuEcran.innerHTML = zonePrint.innerHTML;
+      }
+    }
+
+    function imprimerCadranRadieshtesie() {
+      rendreCadranRadieshtesie();
+      document.body.classList.add("mode-impression-cadran");
+
+      const nettoyerModeImpression = function() {
+        document.body.classList.remove("mode-impression-cadran");
+        window.removeEventListener("afterprint", nettoyerModeImpression);
+      };
+
+      window.addEventListener("afterprint", nettoyerModeImpression);
+      window.print();
+      setTimeout(nettoyerModeImpression, 1500);
+    }
+
+    function imprimerRapportBilan() {
+      document.body.classList.remove("mode-impression-cadran");
+      window.print();
     }
 
     function enregistrerUrlScriptDepuisPersonnalisation() {
@@ -1429,7 +1676,7 @@ function doPost(e) {
           '</div>' +
         '</div>' +
         (chakraBilan.commentaire ? '<p class="text-xs text-stone-700 bg-[#f6efe2]/80 border-l-2 border-[#c69c53] p-2.5 rounded-r-xl mt-2"><strong>Note :</strong> ' + echapperHtml(chakraBilan.commentaire) + '</p>' : '') +
-        '<p class="text-xs text-stone-700 bg-[#faf8f5] p-2.5 rounded-xl mt-2"><strong class="text-[#311d3f]">Piste d\'harmonisation :</strong> ' + echapperHtml(conseil) + '</p>' +
+        '<p class="text-xs text-stone-700 bg-[#faf8f5] p-2.5 rounded-xl mt-2"><strong class="text-[#311d3f]">Piste d'harmonisation :</strong> ' + echapperHtml(conseil) + '</p>' +
       '</div>';
     }
 
@@ -1479,7 +1726,7 @@ function doPost(e) {
         if (!urlScript) {
           pastilleSynchro.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
           pastilleSynchro.innerText = "Script Google non configuré";
-          if (msgQr) msgQr.innerText = "Ajoutez l'URL de votre script Google Apps Script dans « 4. Personnalisation » pour activer l'ouverture sur le téléphone du visiteur.";
+          if (msgQr) msgQr.innerText = "Ajoutez l'URL de votre script Google Apps Script dans « 5. Personnalisation » pour activer l'ouverture sur le téléphone du visiteur.";
         } else if (bilan.synchronise) {
           pastilleSynchro.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
           pastilleSynchro.innerText = "✓ Synchronisé";
@@ -1587,7 +1834,7 @@ function doPost(e) {
           '</div>' +
           '<div class="space-y-3.5">' + bilan.chakras.slice(4, 7).map(function(c, i) { return construireCarteDetailChakraRapport(c, i + 4); }).join("") + '</div>' +
           '<div class="bg-[#f6efe2] border-l-4 border-[#c69c53] rounded-r-2xl p-4">' +
-            '<p class="text-xs uppercase tracking-wider font-bold text-[#7a5821]">Piste d\'accompagnement suggérée</p>' +
+            '<p class="text-xs uppercase tracking-wider font-bold text-[#7a5821]">Piste d'accompagnement suggérée</p>' +
             '<p class="text-sm font-semibold text-stone-800 mt-1">' + echapperHtml(bilan.pisteAccompagnement) + '</p>' +
           '</div>' +
           '<footer class="pt-4 border-t border-stone-200 space-y-3">' +
@@ -1925,7 +2172,7 @@ function doPost(e) {
       const urlScript = obtenirUrlScriptPraticien();
       if (!urlScript) {
         if (avecNotif) {
-          afficherNotification("Renseignez l'URL de votre script Google Apps Script dans « 4. Personnalisation ».");
+          afficherNotification("Renseignez l'URL de votre script Google Apps Script dans « 5. Personnalisation ».");
         }
         return;
       }
@@ -1996,10 +2243,12 @@ function doPost(e) {
     }
 
     function changerOnglet(nom) {
+      if (nom === "cadran") rendreCadranRadieshtesie();
       const vues = {
         saisie: ["vueSaisie", "boutonOngletSaisie"],
         rapport: ["vueRapport", "boutonOngletRapport"],
         dossiers: ["vueDossiers", "boutonOngletDossiers"],
+        cadran: ["vueCadran", "boutonOngletCadran"],
         personnalisation: ["vuePersonnalisation", "boutonOngletPersonnalisation"]
       };
       Object.keys(vues).forEach(function(k) {
