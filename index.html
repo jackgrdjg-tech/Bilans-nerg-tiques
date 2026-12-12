@@ -335,7 +335,6 @@
           </div>
         </div>
 
-        <!-- Barre de recherche, filtre statut et tri -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-stone-100 text-xs">
           <div>
             <label for="champRechercheDossier" class="sr-only">Rechercher un dossier</label>
@@ -369,11 +368,11 @@
     <!-- ========================================================= -->
     <main id="vuePersonnalisation" class="hidden masquer-impression max-w-5xl mx-auto px-4 lg:px-8 pt-5 pb-10 space-y-5">
 
-      <!-- BLOC 1 : IDENTITÉ DU PRATICIEN, LOGO & COORDONNÉES -->
+      <!-- BLOC 1 : IDENTITÉ DU PRATICIEN, LOGO & COORDONNÉES DE PROSPECTION -->
       <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 space-y-4">
         <div>
           <h2 class="police-titre text-2xl font-bold text-[#311d3f]">Personnalisation de votre espace &amp; de vos rapports</h2>
-          <p class="text-xs text-stone-500 mt-0.5">Votre logo s'affiche en haut à gauche de l'application et sur les pages du rapport imprimé / PDF.</p>
+          <p class="text-xs text-stone-500 mt-0.5">Votre logo, votre adresse, votre téléphone, votre site web et votre page Facebook apparaissent sur le rapport remis au client (y compris en PDF).</p>
         </div>
 
         <div class="p-4 rounded-2xl bg-[#faf8f5] border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -440,7 +439,10 @@
           <textarea id="persoMentionEthique" rows="3" class="w-full p-3 rounded-xl border border-stone-300 text-xs leading-relaxed"></textarea>
         </div>
 
-        <div class="flex justify-end">
+        <div class="flex flex-wrap justify-end gap-2.5">
+          <button type="button" onclick="enregistrerEtApercuRapport()" class="px-4 py-2.5 rounded-xl bg-[#f6efe2] hover:bg-[#efe3cc] text-[#7a5821] border border-[#e2c285] text-xs font-bold transition">
+            Enregistrer &amp; voir sur le rapport
+          </button>
           <button type="button" onclick="enregistrerPersonnalisation()" class="px-5 py-2.5 rounded-xl bg-[#311d3f] hover:bg-[#522546] text-white text-xs font-bold shadow transition">
             Enregistrer ma personnalisation
           </button>
@@ -566,8 +568,8 @@ function construirePageVisiteurHtml(bilan) {
   ].filter(Boolean).join(' • ');
 
   const boutonsLiens = [
-    urlSite ? '<a href="' + echapper(urlSite) + '" target="_blank" style="display:inline-block;background:#fff;color:#311d3f;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:700;font-size:12px;">Site web</a>' : '',
-    urlFb ? '<a href="' + echapper(urlFb) + '" target="_blank" style="display:inline-block;background:#e2c285;color:#311d3f;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:700;font-size:12px;">Page Facebook</a>' : ''
+    urlSite ? '<a href="' + echapper(urlSite) + '" target="_blank" style="display:inline-block;background:#fff;color:#311d3f;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:700;font-size:12px;">Site web (' + echapper(urlSite) + ')</a>' : '',
+    urlFb ? '<a href="' + echapper(urlFb) + '" target="_blank" style="display:inline-block;background:#e2c285;color:#311d3f;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:700;font-size:12px;">Facebook (' + echapper(urlFb) + ')</a>' : ''
   ].filter(Boolean).join(' ');
 
   return '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -1132,6 +1134,46 @@ function doPost(e) {
         afficherRapportComplet(bilanCourant);
       }
       afficherNotification("Personnalisation enregistrée.");
+      return nouvellePerso;
+    }
+
+    function enregistrerEtApercuRapport() {
+      const perso = enregistrerPersonnalisation();
+      if (!bilanCourant) {
+        const liste = obtenirTousLesBilans();
+        if (liste.length) {
+          bilanCourant = liste[0];
+        } else {
+          bilanCourant = {
+            identifiant: "LG-APCU",
+            prenom: "Visiteur",
+            lieu: perso.lieuDefaut || "Cabinet / Salon",
+            dateSeance: new Date().toISOString().slice(0, 10),
+            modeComparatif: false,
+            vitaliteGlobale: 65,
+            syntheseRessenti: "Aperçu de démonstration du rapport avec vos coordonnées.",
+            pisteAccompagnement: (perso.pistes && perso.pistes[0]) || PISTES_PAR_DEFAUT[0],
+            profilPraticien: perso,
+            chakras: REFERENTIEL_CHAKRAS.map(function(c) {
+              return {
+                identifiant: c.identifiant,
+                nom: c.nom,
+                sanskrit: c.sanskrit,
+                couleur: c.couleur,
+                avant: 65,
+                apres: null,
+                etat: "Équilibré",
+                pendule: "Horaire",
+                commentaire: ""
+              };
+            })
+          };
+        }
+      }
+      bilanCourant.profilPraticien = perso;
+      afficherRapportComplet(bilanCourant);
+      changerOnglet("rapport");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function enregistrerUrlScriptDepuisPersonnalisation() {
@@ -1399,12 +1441,24 @@ function doPost(e) {
       return (window.location.origin + window.location.pathname) + "?id=" + encodeURIComponent(id);
     }
 
-    function afficherRapportComplet(bilan) {
+    function fusionnerProfilRapport(bilan) {
       const perso = obtenirPersonnalisation();
-      if (perso.logoDataUrl && !(bilan.profilPraticien && bilan.profilPraticien.logoDataUrl)) {
-        bilan.profilPraticien = perso;
-      }
-      const profilAffiche = bilan.profilPraticien || perso;
+      const snap = (bilan && bilan.profilPraticien) ? bilan.profilPraticien : {};
+      return {
+        nomPraticien: snap.nomPraticien || perso.nomPraticien || "",
+        nomCabinet: snap.nomCabinet || perso.nomCabinet || "Espace Bien-Être",
+        accroche: snap.accroche || perso.accroche || "",
+        adresseCabinet: snap.adresseCabinet || perso.adresseCabinet || "",
+        telephone: snap.telephone || perso.telephone || "",
+        siteWeb: snap.siteWeb || perso.siteWeb || "",
+        pageFacebook: snap.pageFacebook || perso.pageFacebook || "",
+        logoDataUrl: snap.logoDataUrl || perso.logoDataUrl || "",
+        mentionEthique: snap.mentionEthique || perso.mentionEthique || MENTION_ETHIQUE_PAR_DEFAUT
+      };
+    }
+
+    function afficherRapportComplet(bilan) {
+      const profilAffiche = fusionnerProfilRapport(bilan);
       document.getElementById("etiquetteIdentifiantRapport").innerText = bilan.identifiant;
 
       const lienPartage = construireUrlPartage(bilan.identifiant);
@@ -1449,12 +1503,16 @@ function doPost(e) {
 
       const urlSite = normaliserUrlExterne(profilAffiche.siteWeb);
       const urlFb = normaliserUrlExterne(profilAffiche.pageFacebook);
-      const detailsCoordonnees = [
-        profilAffiche.adresseCabinet ? echapperHtml(profilAffiche.adresseCabinet) : "",
-        profilAffiche.telephone ? "Tél. : " + echapperHtml(profilAffiche.telephone) : ""
-      ].filter(Boolean).join(" · ");
 
-      const liensHtml = [
+      const lignesContactHtml = [
+        profilAffiche.nomCabinet ? '<p class="text-xs font-semibold text-[#e2c285]">' + echapperHtml(profilAffiche.nomCabinet) + '</p>' : '',
+        profilAffiche.adresseCabinet ? '<p class="text-xs text-white/90 mt-0.5">Adresse : ' + echapperHtml(profilAffiche.adresseCabinet) + '</p>' : '',
+        profilAffiche.telephone ? '<p class="text-xs text-white/90 mt-0.5">Téléphone : ' + echapperHtml(profilAffiche.telephone) + '</p>' : '',
+        urlSite ? '<p class="text-xs text-white/90 mt-0.5">Site internet : <a href="' + echapperHtml(urlSite) + '" target="_blank" rel="noopener" class="underline text-[#f6e3ba]">' + echapperHtml(urlSite) + '</a></p>' : '',
+        urlFb ? '<p class="text-xs text-white/90 mt-0.5">Page Facebook : <a href="' + echapperHtml(urlFb) + '" target="_blank" rel="noopener" class="underline text-[#f6e3ba]">' + echapperHtml(urlFb) + '</a></p>' : ''
+      ].filter(Boolean).join("");
+
+      const boutonsLiens = [
         urlSite ? '<a href="' + echapperHtml(urlSite) + '" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-white text-[#311d3f] font-bold text-xs text-center shadow">Site web</a>' : "",
         urlFb ? '<a href="' + echapperHtml(urlFb) + '" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-[#e2c285] text-[#311d3f] font-bold text-xs text-center shadow">Page Facebook</a>' : ""
       ].filter(Boolean).join("");
@@ -1533,15 +1591,15 @@ function doPost(e) {
             '<p class="text-sm font-semibold text-stone-800 mt-1">' + echapperHtml(bilan.pisteAccompagnement) + '</p>' +
           '</div>' +
           '<footer class="pt-4 border-t border-stone-200 space-y-3">' +
-            '<div class="bg-[#311d3f] text-white rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
-              '<div class="flex items-center gap-3">' +
+            '<div class="bg-[#311d3f] text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
+              '<div class="flex items-start gap-3">' +
                 logoRapportHtml +
                 '<div>' +
                   '<p class="police-titre text-xl font-bold text-[#f6e3ba]">' + echapperHtml(profilAffiche.nomPraticien || "") + '</p>' +
-                  (detailsCoordonnees ? '<p class="text-xs text-white/85 mt-0.5">' + detailsCoordonnees + '</p>' : '') +
+                  lignesContactHtml +
                 '</div>' +
               '</div>' +
-              (liensHtml ? '<div class="flex flex-wrap gap-2 shrink-0">' + liensHtml + '</div>' : '') +
+              (boutonsLiens ? '<div class="flex flex-wrap gap-2 shrink-0">' + boutonsLiens + '</div>' : '') +
             '</div>' +
             '<p class="text-[10px] text-stone-500 bg-stone-50 p-3 rounded-xl">' + echapperHtml(profilAffiche.mentionEthique || MENTION_ETHIQUE_PAR_DEFAUT) + '</p>' +
           '</footer>' +
