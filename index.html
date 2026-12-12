@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#311d3f">
+  <title>Bilan Énergétique — Espace Praticien</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --prune: #311d3f;
+      --prune-clair: #522546;
+      --or: #c69c53;
+      --or-doux: #f6efe2;
+      --creme: #faf8f5;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--creme);
+      color: #1f2937;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .police-titre {
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: transparent;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #e5e7eb;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 26px;
+      width: 26px;
+      border-radius: 50%;
+      background: var(--prune);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      margin-top: -8px;
+      cursor: pointer;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      .masquer-impression {
+        display: none !important;
+      }
+      .feuille-page {
+        box-shadow: none !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 12px !important;
+        margin-bottom: 0 !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .feuille-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE APPLICATION -->
+  <header id="enteteApplication" class="masquer-impression sticky top-0 z-30 bg-[#311d3f] text-white px-4 lg:px-8 py-3.5 shadow-md">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-3.5">
+        <img id="logoEnteteApp" src="" alt="Logo du cabinet" class="hidden w-12 h-12 rounded-xl object-contain bg-white p-1 shrink-0 shadow-xs">
+        <div>
+          <p class="text-[11px] uppercase tracking-widest text-[#e2c285] font-semibold">
+            Application conçue par <a href="https://lumiere-et-guerison.fr" target="_blank" rel="noopener" class="underline hover:text-white">GRD Solutions Numériques · lumiere-et-guerison.fr</a>
+          </p>
+          <h1 id="titreBandeauApp" class="police-titre text-xl lg:text-2xl font-bold leading-tight">Bilan Énergétique — Salon &amp; Cabinet</h1>
+          <p id="sousTitreLicenceApp" class="text-[11px] text-white/75"></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="voyantSynchronisation" title="État de synchronisation Google Sheets" class="hidden w-2.5 h-2.5 rounded-full bg-amber-400 inline-block mr-1"></span>
+        <button type="button" id="boutonSynchroEntete" onclick="synchroniserTousLesDossiers(true)" class="hidden py-2 px-3.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold items-center gap-1.5 transition">
+          <span>↻ Synchro Cloud</span>
+        </button>
+        <button type="button" id="boutonDeconnexionApp" onclick="deconnecterPraticien()" class="hidden py-2 px-3.5 rounded-full bg-rose-600/90 hover:bg-rose-600 text-xs font-semibold text-white transition">
+          Déconnexion
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ÉCRAN DE CONNEXION PRATICIEN -->
+  <section id="ecranConnexionPraticien" class="masquer-impression max-w-md mx-auto px-4 pt-10 pb-12">
+    <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-md border border-stone-200 space-y-4">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.18em] text-[#c69c53] font-bold">Espace Praticien</p>
+        <h2 class="police-titre text-3xl font-bold text-[#311d3f] mt-0.5">Connexion à l'application</h2>
+        <p class="text-xs text-stone-500 mt-1">Connectez-vous avec votre identifiant et votre mot de passe d'accès.</p>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="champIdentifiantPraticien" class="block text-xs font-semibold text-stone-700 mb-1">Identifiant</label>
+          <input type="text" id="champIdentifiantPraticien" placeholder="Votre identifiant" onkeydown="if(event.key==='Enter') connecterPraticien()" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-[#311d3f]">
+        </div>
+        <div>
+          <label for="champMotDePassePraticien" class="block text-xs font-semibold text-stone-700 mb-1">Mot de passe</label>
+          <div class="relative flex items-center">
+            <input type="password" id="champMotDePassePraticien" placeholder="Votre mot de passe" onkeydown="if(event.key==='Enter') connecterPraticien()" class="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-[#311d3f]">
+            <button type="button" id="boutonBasculerMotDePasse" onclick="basculerVisibiliteMotDePasse()" aria-label="Afficher ou masquer le mot de passe" title="Afficher / masquer le mot de passe" class="absolute right-2.5 p-1.5 text-stone-500 hover:text-[#311d3f] rounded-lg transition">
+              <svg id="iconeOeilBarre" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+              </svg>
+              <svg id="iconeOeilOuvert" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button type="button" id="boutonConnexionPraticien" onclick="connecterPraticien()" class="w-full py-3 rounded-xl bg-[#311d3f] hover:bg-[#522546] text-white text-sm font-bold shadow transition">
+          Se connecter
+        </button>
+      </div>
+
+      <div id="encartEtatLicence" class="hidden p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-950 text-xs space-y-2">
+        <p class="font-bold text-sm" id="titreEtatLicence">Accès indisponible</p>
+        <p id="messageEtatLicence" class="leading-relaxed"></p>
+        <div id="coordonneesSupportLicence" class="bg-white p-3 rounded-xl border border-rose-100 text-stone-800 leading-relaxed"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESPACE CONNECTÉ -->
+  <div id="espacePraticienConnecte" class="hidden">
+
+    <!-- NAVIGATION PAR ONGLETS -->
+    <nav id="navigationPrincipale" class="masquer-impression sticky top-[76px] lg:top-[84px] z-20 bg-white border-b border-stone-200 shadow-sm">
+      <div class="max-w-6xl mx-auto grid grid-cols-2 sm:grid-cols-4 text-xs lg:text-sm font-semibold text-stone-600">
+        <button type="button" id="boutonOngletSaisie" onclick="changerOnglet('saisie')" class="py-3.5 px-2 border-b-2 border-[#311d3f] text-[#311d3f] flex items-center justify-center gap-1.5">
+          <span>1. Saisie lecture</span>
+        </button>
+        <button type="button" id="boutonOngletRapport" onclick="changerOnglet('rapport')" class="py-3.5 px-2 border-b-2 border-transparent flex items-center justify-center gap-1.5">
+          <span>2. Rapport &amp; QR code</span>
+        </button>
+        <button type="button" id="boutonOngletDossiers" onclick="changerOnglet('dossiers')" class="py-3.5 px-2 border-b-2 border-transparent flex items-center justify-center gap-1.5">
+          <span>3. Dossiers (<span id="compteurDossiers">0</span>)</span>
+        </button>
+        <button type="button" id="boutonOngletPersonnalisation" onclick="changerOnglet('personnalisation')" class="py-3.5 px-2 border-b-2 border-transparent flex items-center justify-center gap-1.5">
+          <span>4. Personnalisation</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- VUE 1 : SAISIE ADAPTATIVE                                 -->
+    <!-- ========================================================= -->
+    <main id="vueSaisie" class="masquer-impression max-w-6xl mx-auto px-4 lg:px-8 pt-5 lg:pt-7">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <div class="lg:col-span-5 lg:sticky lg:top-[142px] space-y-5">
+          <section class="bg-white rounded-2xl p-4 lg:p-5 shadow-sm border border-stone-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="police-titre text-xl font-bold text-[#311d3f]">Visiteur &amp; Contexte</h2>
+              <button type="button" onclick="reinitialiserFormulaire()" class="text-xs font-semibold text-[#311d3f] bg-[#f6efe2] hover:bg-[#efe3cc] px-3 py-1.5 rounded-full transition">
+                Nouveau bilan
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3">
+              <div>
+                <label for="champPrenom" class="block text-xs font-semibold text-stone-600 mb-1">Prénom du visiteur *</label>
+                <input id="champPrenom" type="text" placeholder="Ex. Camille" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:border-[#311d3f] text-base">
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="champLieu" class="block text-xs font-semibold text-stone-600 mb-1">Lieu / Salon</label>
+                  <input id="champLieu" type="text" placeholder="Cabinet ou Salon" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-[#311d3f]">
+                </div>
+                <div>
+                  <label for="champDate" class="block text-xs font-semibold text-stone-600 mb-1">Date</label>
+                  <input id="champDate" type="date" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-[#311d3f]">
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-stone-100">
+              <p class="text-xs font-semibold text-stone-700 mb-2">Mode de lecture</p>
+              <div class="grid grid-cols-2 gap-2 bg-stone-100 p-1 rounded-xl">
+                <button type="button" id="boutonModeInstantane" onclick="definirModeComparatif(false)" class="py-2 px-3 rounded-lg text-xs font-semibold bg-[#311d3f] text-white shadow-xs transition">
+                  Lecture instantanée
+                </button>
+                <button type="button" id="boutonModeComparatif" onclick="definirModeComparatif(true)" class="py-2 px-3 rounded-lg text-xs font-semibold text-stone-600 transition">
+                  Avant / Après soin
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="bg-white rounded-2xl p-4 lg:p-5 shadow-sm border border-stone-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="police-titre text-xl font-bold text-[#311d3f]">Vitalité &amp; Ancrage Global</h2>
+              <span id="affichageVitaliteGlobale" class="text-sm font-bold text-[#311d3f] bg-[#f6efe2] px-2.5 py-0.5 rounded-lg">65 %</span>
+            </div>
+            <input id="curseurVitaliteGlobale" type="range" min="10" max="100" step="5" value="65" oninput="document.getElementById('affichageVitaliteGlobale').innerText = this.value + ' %'">
+            <div class="flex justify-between text-[10px] text-stone-400 font-medium">
+              <span>Fatigue / Dispersion</span>
+              <span>Équilibre</span>
+              <span>Rayonnement fort</span>
+            </div>
+          </section>
+
+          <section class="bg-white rounded-2xl p-4 lg:p-5 shadow-sm border border-stone-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="police-titre text-xl font-bold text-[#311d3f]">Synthèse générale du ressenti</h2>
+              <span class="text-[11px] text-stone-400">Dictée vocale OK</span>
+            </div>
+            <textarea id="champSyntheseRessenti" rows="4" placeholder="Saisis ou dicte à la volée ton ressenti global..." class="w-full p-3 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-[#311d3f]"></textarea>
+
+            <div>
+              <label for="champPisteAccompagnement" class="block text-xs font-semibold text-stone-600 mb-1">Piste d'accompagnement suggérée</label>
+              <select id="champPisteAccompagnement" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 bg-white text-sm text-stone-800 focus:outline-none focus:border-[#311d3f]"></select>
+            </div>
+          </section>
+
+          <div class="pt-1 pb-4 space-y-2.5">
+            <button type="button" onclick="nettoyerTousLesTextesFormulaire(true)" class="w-full py-3 rounded-2xl bg-[#f6efe2] hover:bg-[#efe3cc] text-[#7a5821] border border-[#e2c285] font-semibold text-sm active:scale-[0.99] transition flex items-center justify-center gap-2">
+              <span>✨ Nettoyer les textes</span>
+            </button>
+
+            <button type="button" onclick="enregistrerEtGenererBilan()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-[#311d3f] to-[#522546] hover:opacity-95 text-white font-semibold text-base shadow-lg active:scale-[0.99] transition flex items-center justify-center gap-2">
+              <span>Générer le Rapport &amp; QR code</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-3 pb-6">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="police-titre text-xl lg:text-2xl font-bold text-[#311d3f]">Lecture des 7 Chakras</h2>
+            <span class="text-[11px] lg:text-xs text-stone-500">État calculé automatiquement</span>
+          </div>
+          <div id="conteneurChakrasSaisie" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VUE 2 : RAPPORT VISUEL EN 3 PAGES & QR CODE               -->
+    <!-- ========================================================= -->
+    <main id="vueRapport" class="hidden max-w-6xl mx-auto px-3 lg:px-8 pt-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <div class="lg:col-span-4 lg:sticky lg:top-[142px] space-y-4">
+          <div id="barreActionsPraticien" class="masquer-impression bg-white rounded-2xl p-4 lg:p-5 shadow-sm border border-stone-200 space-y-3">
+            <div class="flex lg:flex-col items-start lg:items-center justify-between gap-3 lg:text-center">
+              <div>
+                <span id="pastilleStatutSynchro" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                  En attente de synchro
+                </span>
+                <h3 class="font-bold text-stone-800 text-base mt-1.5">Dossier <span id="etiquetteIdentifiantRapport" class="font-mono text-[#311d3f]">LG-0000</span></h3>
+                <p id="messageConsigneQr" class="text-xs text-stone-500 leading-relaxed mt-1">
+                  Faites scanner ce QR code au visiteur : son rapport complet s'affiche sur son téléphone.
+                </p>
+              </div>
+              <div id="conteneurQrCode" class="p-2.5 bg-white border border-stone-200 rounded-2xl shrink-0 shadow-2xs flex items-center justify-center min-h-[120px] min-w-[120px]"></div>
+              <p id="texteLienQrActif" class="text-[10px] text-stone-400 break-all max-w-full"></p>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-1 gap-2 pt-1">
+              <button type="button" onclick="window.print()" class="py-3 px-4 rounded-xl bg-[#311d3f] hover:opacity-95 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition">
+                <span>Télécharger / Imprimer PDF</span>
+              </button>
+              <button type="button" onclick="copierLienPartage()" class="py-3 px-4 rounded-xl bg-[#f6efe2] hover:bg-[#efe3cc] text-[#7a5821] border border-[#e2c285] text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <span id="libelleCopieLien">Copier le lien visiteur</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="conteneurPagesRapport" class="lg:col-span-8 space-y-6">
+          <div class="bg-white rounded-3xl p-8 border border-stone-200 text-center space-y-3">
+            <p class="police-titre text-2xl font-bold text-[#311d3f]">Aucun bilan sélectionné</p>
+            <p class="text-xs text-stone-500">Saisissez une lecture dans l'onglet « 1. Saisie lecture » ou ouvrez un dossier existant dans « 3. Dossiers ».</p>
+            <button type="button" onclick="changerOnglet('saisie')" class="px-4 py-2 rounded-xl bg-[#311d3f] text-white text-xs font-semibold">
+              Aller à la saisie
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VUE 3 : DOSSIERS, TRI, RECHERCHE & SYNCHRONISATION        -->
+    <!-- ========================================================= -->
+    <main id="vueDossiers" class="hidden masquer-impression max-w-5xl mx-auto px-4 lg:px-8 pt-5 space-y-4">
+      <div class="bg-white rounded-2xl p-4 lg:p-5 shadow-sm border border-stone-200 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="police-titre text-xl lg:text-2xl font-bold text-[#311d3f]">Historique des bilans (<span id="compteurDossiersAffiches">0</span>)</h2>
+            <p class="text-xs text-stone-500">Synchronisés avec votre propre Google Sheets</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a id="lienGoogleSheetPraticien" href="#" target="_blank" rel="noopener" class="hidden px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-semibold transition">
+              Ouvrir mon Google Sheet
+            </a>
+            <button type="button" onclick="synchroniserTousLesDossiers(true)" class="px-3.5 py-2 rounded-xl bg-[#311d3f] hover:opacity-95 text-white text-xs font-semibold transition">
+              ↻ Synchroniser
+            </button>
+            <button type="button" onclick="exporterDossiersCsv()" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold border border-stone-200 transition">
+              Exporter CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Barre de recherche, filtre statut et tri -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-stone-100 text-xs">
+          <div>
+            <label for="champRechercheDossier" class="sr-only">Rechercher un dossier</label>
+            <input type="search" id="champRechercheDossier" oninput="actualiserListeDossiers()" placeholder="Rechercher prénom, code LG-..., lieu..." class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs focus:outline-none focus:border-[#311d3f]">
+          </div>
+          <div>
+            <label for="filtreStatutDossier" class="sr-only">Filtrer par statut</label>
+            <select id="filtreStatutDossier" onchange="actualiserListeDossiers()" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-700 focus:outline-none focus:border-[#311d3f]">
+              <option value="TOUS">Tous les dossiers</option>
+              <option value="EN_ATTENTE">En attente de synchro uniquement</option>
+              <option value="SYNCHRO">Synchronisés uniquement</option>
+            </select>
+          </div>
+          <div>
+            <label for="triDossiers" class="sr-only">Trier les dossiers</label>
+            <select id="triDossiers" onchange="actualiserListeDossiers()" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-[#311d3f] focus:outline-none focus:border-[#311d3f]">
+              <option value="date_desc">Tri : Date (plus récents → anciens)</option>
+              <option value="date_asc">Tri : Date (plus anciens → récents)</option>
+              <option value="prenom_asc">Tri : Prénom (A → Z)</option>
+              <option value="prenom_desc">Tri : Prénom (Z → A)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="listeDossiersEnregistres" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VUE 4 : PERSONNALISATION THÉRAPEUTE & SCRIPT GOOGLE         -->
+    <!-- ========================================================= -->
+    <main id="vuePersonnalisation" class="hidden masquer-impression max-w-5xl mx-auto px-4 lg:px-8 pt-5 pb-10 space-y-5">
+
+      <!-- BLOC 1 : IDENTITÉ DU PRATICIEN, LOGO & COORDONNÉES -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 space-y-4">
+        <div>
+          <h2 class="police-titre text-2xl font-bold text-[#311d3f]">Personnalisation de votre espace &amp; de vos rapports</h2>
+          <p class="text-xs text-stone-500 mt-0.5">Votre logo s'affiche en haut à gauche de l'application et sur les pages du rapport imprimé / PDF.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#faf8f5] border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-16 h-16 rounded-2xl bg-white border border-stone-200 flex items-center justify-center overflow-hidden shrink-0">
+              <img id="apercuLogoPerso" src="" alt="Aperçu logo" class="hidden w-full h-full object-contain p-1">
+              <span id="placeholderLogoPerso" class="text-[10px] text-stone-400 font-semibold text-center px-1">Aucun logo</span>
+            </div>
+            <div class="space-y-1">
+              <label for="champFichierLogo" class="block text-xs font-bold text-stone-800">Logo du cabinet / praticien</label>
+              <p class="text-[11px] text-stone-500">Téléchargez une image (PNG, JPG, WebP — conseillé : moins de 400 Ko).</p>
+              <div class="flex items-center gap-2 pt-1 flex-wrap">
+                <input type="file" id="champFichierLogo" accept="image/*" onchange="importerFichierLogo(event)" class="text-xs text-stone-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#311d3f] file:text-white hover:file:bg-[#522546] cursor-pointer">
+                <button type="button" id="boutonSupprimerLogo" onclick="supprimerLogoPerso()" class="hidden px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold">
+                  Retirer le logo
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
+          <div>
+            <label for="persoNomPraticien" class="block text-xs font-semibold text-stone-700 mb-1">Nom &amp; Prénom du praticien *</label>
+            <input type="text" id="persoNomPraticien" placeholder="Ex. Claire Moreau" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm">
+          </div>
+          <div>
+            <label for="persoNomCabinet" class="block text-xs font-semibold text-stone-700 mb-1">Nom du cabinet / structure</label>
+            <input type="text" id="persoNomCabinet" placeholder="Ex. Harmonie &amp; Ressource" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm">
+          </div>
+          <div>
+            <label for="persoAccroche" class="block text-xs font-semibold text-stone-700 mb-1">Accroche / spécialités</label>
+            <input type="text" id="persoAccroche" placeholder="Ex. Accompagnement énergétique &amp; relaxation" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm">
+          </div>
+          <div>
+            <label for="persoLieuDefaut" class="block text-xs font-semibold text-stone-700 mb-1">Lieu / Salon par défaut</label>
+            <input type="text" id="persoLieuDefaut" placeholder="Ex. Cabinet ou Salon Bien-Être" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm">
+          </div>
+          <div class="md:col-span-2">
+            <label for="persoAdresseCabinet" class="block text-xs font-semibold text-stone-700 mb-1">Adresse physique du cabinet</label>
+            <input type="text" id="persoAdresseCabinet" placeholder="Ex. 12 rue des Lilas, 26200 Montélimar" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm">
+          </div>
+          <div>
+            <label for="persoTelephone" class="block text-xs font-semibold text-stone-700 mb-1">Téléphone</label>
+            <input type="tel" id="persoTelephone" placeholder="06 00 00 00 00" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm">
+          </div>
+          <div>
+            <label for="persoSiteWeb" class="block text-xs font-semibold text-stone-700 mb-1">Site internet</label>
+            <input type="url" id="persoSiteWeb" placeholder="https://votre-site.fr" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm">
+          </div>
+          <div class="md:col-span-2">
+            <label for="persoPageFacebook" class="block text-xs font-semibold text-stone-700 mb-1">Page Facebook</label>
+            <input type="url" id="persoPageFacebook" placeholder="https://www.facebook.com/votre-page" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label for="persoPistesTexte" class="block text-xs font-semibold text-stone-700 mb-1">Pistes d'accompagnement proposées (une piste par ligne)</label>
+          <textarea id="persoPistesTexte" rows="4" class="w-full p-3 rounded-xl border border-stone-300 text-xs leading-relaxed"></textarea>
+        </div>
+
+        <div>
+          <label for="persoMentionEthique" class="block text-xs font-semibold text-stone-700 mb-1">Mention éthique / cadre déontologique (pied de page du rapport)</label>
+          <textarea id="persoMentionEthique" rows="3" class="w-full p-3 rounded-xl border border-stone-300 text-xs leading-relaxed"></textarea>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" onclick="enregistrerPersonnalisation()" class="px-5 py-2.5 rounded-xl bg-[#311d3f] hover:bg-[#522546] text-white text-xs font-bold shadow transition">
+            Enregistrer ma personnalisation
+          </button>
+        </div>
+      </section>
+
+      <!-- BLOC 2 : SCRIPT GOOGLE APPS SCRIPT DU PRATICIEN -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 space-y-4">
+        <div>
+          <h2 class="police-titre text-2xl font-bold text-[#311d3f]">Votre script Google Apps Script (Stockage &amp; QR Code visiteur)</h2>
+          <p class="text-xs text-stone-600 mt-1 leading-relaxed">
+            Ce script, déployé sur <strong>votre propre compte Google</strong>, enregistre vos bilans dans votre Google Sheets et sert directement la page du rapport lorsque le visiteur scanne son QR code unique.
+          </p>
+        </div>
+
+        <div class="bg-[#faf8f5] border-l-4 border-[#c69c53] rounded-r-xl p-4 text-xs text-stone-700 space-y-1.5">
+          <p class="font-bold text-[#311d3f]">Installation en 5 étapes (100 % gratuit dans votre Google Drive) :</p>
+          <ol class="list-decimal pl-5 space-y-1">
+            <li>Cliquez sur <strong>« Copier le script Google Apps Script »</strong> ci-dessous.</li>
+            <li>Ouvrez <a href="https://script.google.com/home/start" target="_blank" rel="noopener" class="underline font-semibold text-[#311d3f]">script.google.com</a> avec votre compte Google et créez un <strong>Nouveau projet</strong>.</li>
+            <li>Collez le code à la place du contenu existant et enregistrez (icône disquette).</li>
+            <li>Cliquez sur <strong>Déployer &gt; Nouveau déploiement</strong>, choisissez <strong>Application Web</strong>, exécutez en tant que <strong>Moi</strong> et mettez <strong>Tout le monde</strong> dans « Qui a accès ».</li>
+            <li>Copiez l'URL se terminant par <code>/exec</code> et collez-la ci-dessous.</li>
+          </ol>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" onclick="copierScriptBilanGoogle()" class="px-4 py-2.5 rounded-xl bg-[#c69c53] hover:opacity-95 text-white text-xs font-bold shadow">
+            Copier le script Google Apps Script
+          </button>
+          <a href="https://script.google.com/home/start" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold">
+            Ouvrir Google Apps Script
+          </a>
+        </div>
+
+        <div class="text-xs pt-1">
+          <label for="persoUrlScript" class="block font-semibold text-stone-700 mb-1">URL de votre script Google Apps Script (<code>.../exec</code>)</label>
+          <input type="url" id="persoUrlScript" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-mono text-[11px]">
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" onclick="enregistrerUrlScriptDepuisPersonnalisation()" class="px-4 py-2.5 rounded-xl bg-[#311d3f] text-white text-xs font-bold">
+            Enregistrer l'URL et synchroniser
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- MODÈLE DE SCRIPT GOOGLE APPS SCRIPT POUR LE COMPTE GOOGLE DU PRATICIEN -->
+  <textarea id="modeleScriptBilanGoogle" class="hidden">// Code.gs — Stockage des Bilans Énergétiques & Page Visiteur sur le compte Google du praticien
+// Déployer en Application Web : Exécuter en tant que "Moi" / Qui a accès : "Tout le monde"
+
+const INDEX_JSON = 15; // Colonne P (0-based : A=0 ... P=15)
+
+function obtenirFeuilleBilans() {
+  const classeur = SpreadsheetApp.getActiveSpreadsheet();
+  const feuille = classeur.getSheets()[0];
+  return { classeur: classeur, feuille: feuille };
+}
+
+function reponseJson(objet) {
+  return ContentService
+    .createTextOutput(JSON.stringify(objet))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function echapper(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function normaliserUrl(url) {
+  const s = String(url || '').trim();
+  if (!s) return '';
+  return /^https?:\/\//i.test(s) ? s : ('https://' + s);
+}
+
+function trouverBilanParId(feuille, idCible) {
+  const cible = String(idCible || '').trim().toUpperCase();
+  if (!cible) return null;
+  const valeurs = feuille.getDataRange().getValues();
+  for (let i = 1; i < valeurs.length; i++) {
+    if (String(valeurs[i][0] || '').trim().toUpperCase() === cible) {
+      try {
+        return JSON.parse(valeurs[i][INDEX_JSON]);
+      } catch (err) {}
+    }
+  }
+  return null;
+}
+
+function construirePageVisiteurHtml(bilan) {
+  const perso = bilan.profilPraticien || {};
+  const chakras = Array.isArray(bilan.chakras) ? bilan.chakras : [];
+  const urlSite = normaliserUrl(perso.siteWeb);
+  const urlFb = normaliserUrl(perso.pageFacebook);
+
+  const logoHtml = perso.logoDataUrl
+    ? '<img src="' + perso.logoDataUrl + '" alt="Logo" style="max-height:64px;max-width:140px;object-fit:contain;background:#fff;padding:6px;border-radius:12px;">'
+    : '';
+
+  const lignesChakras = chakras.map(function(c) {
+    const texteMesure = (c.apres !== null && c.apres !== undefined) ? (c.avant + '% → ' + c.apres + '%') : (c.avant + '%');
+    return '<div style="border-left:4px solid ' + echapper(c.couleur || '#311d3f') + ';background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;border:1px solid #ece7df;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+        '<strong>' + echapper(c.nom) + ' <span style="font-weight:400;color:#78716c;font-size:12px;">(' + echapper(c.sanskrit) + ')</span></strong>' +
+        '<span style="font-size:12px;font-weight:700;color:#311d3f;">' + echapper(texteMesure) + ' · ' + echapper(c.etat) + '</span>' +
+      '</div>' +
+      '<div style="font-size:11px;color:#78716c;margin-top:3px;">Pendule : ' + echapper(c.pendule || '—') + '</div>' +
+      (c.commentaire ? '<div style="font-size:12px;background:#f6efe2;padding:8px 10px;border-radius:8px;margin-top:8px;color:#44403c;"><strong>Note :</strong> ' + echapper(c.commentaire) + '</div>' : '') +
+    '</div>';
+  }).join('');
+
+  const coordonnees = [
+    perso.adresseCabinet ? echapper(perso.adresseCabinet) : '',
+    perso.telephone ? 'Tél. : ' + echapper(perso.telephone) : ''
+  ].filter(Boolean).join(' • ');
+
+  const boutonsLiens = [
+    urlSite ? '<a href="' + echapper(urlSite) + '" target="_blank" style="display:inline-block;background:#fff;color:#311d3f;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:700;font-size:12px;">Site web</a>' : '',
+    urlFb ? '<a href="' + echapper(urlFb) + '" target="_blank" style="display:inline-block;background:#e2c285;color:#311d3f;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:700;font-size:12px;">Page Facebook</a>' : ''
+  ].filter(Boolean).join(' ');
+
+  return '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>Bilan Énergétique — ' + echapper(bilan.prenom) + '</title>' +
+    '<style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact;}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#faf8f5;color:#1f2937;}' +
+    '.wrap{max-width:680px;margin:0 auto;padding:16px;}.hero{background:linear-gradient(135deg,#311d3f,#522546);color:#fff;border-radius:20px;padding:22px;margin-bottom:16px;}' +
+    '.btn{background:#311d3f;color:#fff;border:none;border-radius:12px;padding:11px 16px;font-weight:700;font-size:13px;cursor:pointer;}' +
+    '@media print{.no-print{display:none!important;}body{background:#fff;}}</style></head><body><div class="wrap">' +
+    '<div class="no-print" style="display:flex;justify-content:flex-end;margin-bottom:12px;"><button class="btn" onclick="window.print()">Enregistrer / Imprimer en PDF</button></div>' +
+    '<div class="hero"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">' + logoHtml +
+      '<div><div style="font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#e2c285;font-weight:700;">' + echapper(perso.nomCabinet || 'Espace Bien-Être') + '</div>' +
+      '<h1 style="margin:4px 0 0;font-size:24px;">Bilan Énergétique — ' + echapper(bilan.prenom) + '</h1>' +
+      (perso.accroche ? '<div style="font-size:12px;opacity:0.85;margin-top:2px;">' + echapper(perso.accroche) + '</div>' : '') + '</div></div>' +
+      '<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.16);font-size:12px;display:flex;gap:14px;flex-wrap:wrap;">' +
+        '<span>Date : <strong>' + echapper(bilan.dateSeance || '—') + '</strong></span>' +
+        '<span>Lieu : <strong>' + echapper(bilan.lieu || '—') + '</strong></span>' +
+        '<span>Vitalité globale : <strong>' + echapper(bilan.vitaliteGlobale) + '%</strong></span>' +
+        '<span>Réf. : <strong>' + echapper(bilan.identifiant) + '</strong></span>' +
+      '</div></div>' +
+    (bilan.syntheseRessenti ? '<div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;border:1px solid #e7e5e4;"><div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#7a5821;margin-bottom:6px;">Synthèse du ressenti — ' + echapper(perso.nomPraticien || '') + '</div><p style="margin:0;font-size:14px;line-height:1.55;font-style:italic;">« ' + echapper(bilan.syntheseRessenti) + ' »</p></div>' : '') +
+    lignesChakras +
+    (bilan.pisteAccompagnement ? '<div style="background:#f6efe2;border-left:4px solid #c69c53;border-radius:12px;padding:14px;margin:14px 0;"><div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#7a5821;">Piste d\'accompagnement suggérée</div><div style="font-size:14px;font-weight:700;margin-top:4px;">' + echapper(bilan.pisteAccompagnement) + '</div></div>' : '') +
+    '<div style="background:#311d3f;color:#fff;border-radius:18px;padding:18px;margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">' + logoHtml +
+      '<div><div style="font-size:16px;font-weight:700;color:#f6e3ba;">' + echapper(perso.nomPraticien || '') + '</div>' +
+      (coordonnees ? '<div style="font-size:12px;opacity:0.9;margin-top:4px;">' + coordonnees + '</div>' : '') +
+      (boutonsLiens ? '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">' + boutonsLiens + '</div>' : '') + '</div></div>' +
+    (perso.mentionEthique ? '<p style="font-size:11px;color:#78716c;line-height:1.45;margin-top:12px;">' + echapper(perso.mentionEthique) + '</p>' : '') +
+    '</div></body></html>';
+}
+
+function doGet(e) {
+  const params = (e && e.parameter) || {};
+  const info = obtenirFeuilleBilans();
+
+  if (params.action === 'liste') {
+    const valeurs = info.feuille.getDataRange().getValues();
+    const bilans = [];
+    for (let i = 1; i < valeurs.length; i++) {
+      if (!valeurs[i][0]) continue;
+      try {
+        bilans.push(JSON.parse(valeurs[i][INDEX_JSON]));
+      } catch (err) {}
+    }
+    return reponseJson({
+      statut: 'ok',
+      urlFeuille: info.classeur.getUrl(),
+      bilans: bilans
+    });
+  }
+
+  if (params.id) {
+    const bilan = trouverBilanParId(info.feuille, params.id);
+    if (!bilan) {
+      return HtmlService.createHtmlOutput('<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><body style="font-family:sans-serif;padding:24px;"><h2>Bilan introuvable</h2><p>Ce bilan n\'est pas encore synchronisé ou la référence est invalide.</p></body></html>');
+    }
+    return HtmlService.createHtmlOutput(construirePageVisiteurHtml(bilan))
+      .setTitle('Bilan Énergétique — ' + (bilan.prenom || ''))
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  }
+
+  return reponseJson({
+    statut: 'ok',
+    urlFeuille: info.classeur.getUrl()
+  });
+}
+
+function doPost(e) {
+  try {
+    const corps = (e && e.postData && e.postData.contents) ? JSON.parse(e.postData.contents) : {};
+    const bilansEntrants = Array.isArray(corps.bilans) ? corps.bilans : [];
+    const info = obtenirFeuilleBilans();
+    const feuille = info.feuille;
+    const donnees = feuille.getDataRange().getValues();
+    const indexParId = {};
+
+    for (let i = 1; i < donnees.length; i++) {
+      const id = String(donnees[i][0] || '').trim();
+      if (id) indexParId[id] = i + 1;
+    }
+
+    function formaterChakra(bilan, cle) {
+      const c = (bilan.chakras || []).find(function(x) { return x.identifiant === cle; });
+      return c ? (c.avant + '% (' + c.etat + ')') : '';
+    }
+
+    bilansEntrants.forEach(function(bilan) {
+      if (!bilan || !bilan.identifiant) return;
+      const id = String(bilan.identifiant).trim();
+      const ligne = [
+        id,
+        bilan.dateSeance || '',
+        bilan.lieu || '',
+        bilan.prenom || '',
+        bilan.modeComparatif ? 'Avant/Après' : 'Instantané',
+        (bilan.vitaliteGlobale || 0) + ' %',
+        formaterChakra(bilan, 'racine'),
+        formaterChakra(bilan, 'sacre'),
+        formaterChakra(bilan, 'plexus'),
+        formaterChakra(bilan, 'coeur'),
+        formaterChakra(bilan, 'gorge'),
+        formaterChakra(bilan, 'troisieme_oeil'),
+        formaterChakra(bilan, 'couronne'),
+        bilan.syntheseRessenti || '',
+        bilan.pisteAccompagnement || '',
+        JSON.stringify(bilan)
+      ];
+
+      if (indexParId[id]) {
+        feuille.getRange(indexParId[id], 1, 1, 16).setValues([ligne]);
+      } else {
+        feuille.appendRow(ligne);
+      }
+    });
+
+    return reponseJson({
+      statut: 'ok',
+      urlFeuille: info.classeur.getUrl()
+    });
+  } catch (err) {
+    return reponseJson({
+      statut: 'erreur',
+      message: err.message
+    });
+  }
+}</textarea>
+
+  <div id="boiteNotification" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#311d3f] text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl border border-white/15 max-w-xs text-center"></div>
+
+  <script>
+    const URL_SCRIPT_LICENCES_ADMIN = 'https://script.google.com/macros/s/AKfycbykYTwZR75xEiI5We_AceoZip3qFWGOclL0ef2Gg-v8rkC0WC0JDmAFLOkLgXy2gKM/exec';
+    const NOM_APPLICATION_COURANTE = 'Bilan Énergétique';
+
+    const PISTES_PAR_DEFAUT = [
+      "Ancrage et recentrage doux au quotidien",
+      "Séance complète d'harmonisation énergétique",
+      "Séance de rééquilibrage et apaisement global",
+      "Temps de repos, respiration consciente et libération émotionnelle"
+    ];
+
+    const MENTION_ETHIQUE_PAR_DEFAUT =
+      "Cette lecture énergétique et les pistes d'harmonisation associées s'inscrivent exclusivement dans une démarche de bien-être, de relaxation et d'accompagnement personnel. Elles ne constituent en aucun cas un acte médical, un diagnostic ou une prescription, et ne se substituent jamais à un suivi ou traitement médical en cours.";
+
+    const REFERENTIEL_CHAKRAS = [
+      {
+        identifiant: "racine",
+        nom: "Chakra Racine",
+        sanskrit: "Muladhara",
+        couleur: "#dc2626",
+        fondDoux: "#fef2f2",
+        theme: "Ancrage, sécurité intérieure, vitalité physique et présence à l'instant.",
+        conseils: {
+          bas: "Privilégiez le contact direct avec la nature : marchez lentement en conscience en sentant vos appuis au sol, hydratez-vous davantage et accordez-vous des temps de repos réparateur.",
+          equilibre: "Votre socle d'ancrage est stable et soutenant. Continuez à nourrir ce lien simple à la terre par une activité physique douce et des routines apaisantes.",
+          haut: "Une forte activité ou tension s'accumule dans le bas du corps. Relâchez la pression par des étirements doux, un bain chaud ou des respirations lentes par le bas du ventre."
+        }
+      },
+      {
+        identifiant: "sacre",
+        nom: "Chakra Sacré",
+        sanskrit: "Svadhisthana",
+        couleur: "#ea580c",
+        fondDoux: "#fff7ed",
+        theme: "Émotions, créativité, fluidité, joie simple et accueil du mouvement de vie.",
+        conseils: {
+          bas: "Autorisez-vous un moment créatif ou sensoriel sans objectif de résultat (musique, dessin, danse libre, écriture). Accueillez vos émotions sans chercher à les rationaliser.",
+          equilibre: "Belle circulation émotionnelle et créative. Préservez cet espace de souplesse et de joie dans votre quotidien.",
+          haut: "Sensibilité émotionnelle vive ou agitation intérieure. Prenez du recul face aux sollicitations extérieures et recentrez-vous par une respiration abdominale fluide."
+        }
+      },
+      {
+        identifiant: "plexus",
+        nom: "Chakra du Plexus Solaire",
+        sanskrit: "Manipura",
+        couleur: "#eab308",
+        fondDoux: "#fefce8",
+        theme: "Confiance en soi, rayonnement personnel, digestion émotionnelle et juste positionnement.",
+        conseils: {
+          bas: "Renforcez votre élan intérieur en valorisant chaque petite avancée quotidienne. Quelques minutes de respiration dynamique le matin aideront à raviver votre vitalité.",
+          equilibre: "Votre positionnement personnel est juste et serein. Vous savez agir avec discernement tout en respectant vos limites.",
+          haut: "Surcharge mentale ou besoin excessif de tout porter seul. Relâchez le diaphragme par de longues expirations et accordez-vous des plages de relâchement."
+        }
+      },
+      {
+        identifiant: "coeur",
+        nom: "Chakra du Cœur",
+        sanskrit: "Anahata",
+        couleur: "#16a34a",
+        fondDoux: "#f0fdf4",
+        theme: "Bienveillance envers soi, ouverture relationnelle, paix intérieure et accueil.",
+        conseils: {
+          bas: "Cultivez autant de douceur envers vous-même que vous en offrez aux autres. La cohérence cardiaque (5 minutes, 3 fois par jour) aide à réouvrir en douceur cet espace.",
+          equilibre: "Belle ouverture du cœur et capacité d'accueil. Votre équilibre entre donner et recevoir soutient votre harmonie générale.",
+          haut: "Forte perméabilité émotionnelle à votre entourage. Veillez à préserver votre espace énergétique en posant des limites claires et bienveillantes."
+        }
+      },
+      {
+        identifiant: "gorge",
+        nom: "Chakra de la Gorge",
+        sanskrit: "Vishuddha",
+        couleur: "#0284c7",
+        fondDoux: "#f0f9ff",
+        theme: "Expression authentique, écoute juste, vérité intérieure et communication fluide.",
+        conseils: {
+          bas: "Des ressentis ou besoins demandent à être exprimés simplement. Si la parole est difficile, l'écriture libre sur un carnet ou le fredonnement libèrent cette zone en douceur.",
+          equilibre: "Votre parole est fluide, posée et alignée avec ce que vous ressentez intérieurement.",
+          haut: "Flux mental ou verbal intense. Accordez-vous des plages de silence régénérant pour écouter ce qui se dit paisiblement en vous."
+        }
+      },
+      {
+        identifiant: "troisieme_oeil",
+        nom: "Chakra du Troisième Œil",
+        sanskrit: "Ajna",
+        couleur: "#4f46e5",
+        fondDoux: "#eef2ff",
+        theme: "Intuition, clarté d'esprit, discernement et prise de hauteur.",
+        conseils: {
+          bas: "Faites davantage confiance à vos premières impressions. Accordez-vous 10 minutes les yeux fermés loin des écrans pour apaiser le regard et écouter votre intuition.",
+          equilibre: "Belle clarté intérieure : votre esprit analytique et votre intuition coopèrent avec harmonie.",
+          haut: "Mental très sollicité ou pensées qui tournent en boucle. Redescendez dans les sensations corporelles par la marche, le jardinage ou la respiration lente."
+        }
+      },
+      {
+        identifiant: "couronne",
+        nom: "Chakra Couronne",
+        sanskrit: "Sahasrara",
+        couleur: "#9333ea",
+        fondDoux: "#faf5ff",
+        theme: "Sérénité, confiance dans le chemin de vie, ouverture et paix globale.",
+        conseils: {
+          bas: "Offrez-vous des moments de calme contemplatif, de méditation silencieuse ou de gratitude en fin de journée pour nourrir votre sentiment de paix intérieure.",
+          equilibre: "Une belle sensation d'unité et de confiance tranquille accompagne votre cheminement actuel.",
+          haut: "Veillez à rester bien incarné dans le concret du quotidien : l'harmonie passe par l'alliance entre ouverture d'esprit et ancrage terrestre."
+        }
+      }
+    ];
+
+    const SENS_PENDULE = ["Horaire", "Antihoraire", "Oscillant", "Immobile"];
+    let sessionPraticien = null;
+    let bilanCourant = null;
+    let modeComparatifActif = false;
+    let logoTemporaireDataUrl = "";
+    const memoireSecours = {};
+
+    function basculerVisibiliteMotDePasse() {
+      const champ = document.getElementById("champMotDePassePraticien");
+      const iconeBarre = document.getElementById("iconeOeilBarre");
+      const iconeOuvert = document.getElementById("iconeOeilOuvert");
+      if (!champ) return;
+      const estMasque = champ.type === "password";
+      champ.type = estMasque ? "text" : "password";
+      if (iconeBarre) iconeBarre.classList.toggle("hidden", estMasque);
+      if (iconeOuvert) iconeOuvert.classList.toggle("hidden", !estMasque);
+    }
+
+    function clePraticien(suffixe) {
+      const idNorm = (sessionPraticien && sessionPraticien.identifiant)
+        ? String(sessionPraticien.identifiant).trim().toLowerCase()
+        : 'visiteur';
+      return 'bilan_ener_' + idNorm + '_' + suffixe;
+    }
+
+    function lireStockageLocal(cle, valeurDefaut) {
+      try {
+        const brut = window.localStorage.getItem(cle);
+        return brut !== null ? JSON.parse(brut) : valeurDefaut;
+      } catch (erreur) {
+        return Object.prototype.hasOwnProperty.call(memoireSecours, cle) ? memoireSecours[cle] : valeurDefaut;
+      }
+    }
+
+    function ecrireStockageLocal(cle, valeur) {
+      memoireSecours[cle] = valeur;
+      try {
+        window.localStorage.setItem(cle, JSON.stringify(valeur));
+      } catch (erreur) {}
+    }
+
+    function afficherNotification(message) {
+      const boite = document.getElementById("boiteNotification");
+      boite.innerText = message;
+      boite.classList.remove("hidden");
+      clearTimeout(window._minuteurNotification);
+      window._minuteurNotification = setTimeout(function() {
+        boite.classList.add("hidden");
+      }, 3600);
+    }
+
+    function echapperHtml(texte) {
+      return String(texte || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function normaliserUrlExterne(url) {
+      const propre = String(url || "").trim();
+      if (!propre) return "";
+      if (/^https?:\/\//i.test(propre)) return propre;
+      return "https://" + propre;
+    }
+
+    async function recupererIpVisiteur() {
+      try {
+        const resp = await fetch("https://api.ipify.org?format=json");
+        const data = await resp.json();
+        return data && data.ip ? String(data.ip).trim() : "INCONNUE";
+      } catch (e) {
+        return "INCONNUE";
+      }
+    }
+
+    async function connecterPraticien() {
+      const identifiant = document.getElementById("champIdentifiantPraticien").value.trim();
+      const motDePasse = document.getElementById("champMotDePassePraticien").value.trim();
+      const bouton = document.getElementById("boutonConnexionPraticien");
+      const encart = document.getElementById("encartEtatLicence");
+      encart.classList.add("hidden");
+
+      if (!identifiant || !motDePasse) {
+        afficherNotification("Merci de saisir votre identifiant et votre mot de passe.");
+        return;
+      }
+
+      bouton.disabled = true;
+      bouton.textContent = "Connexion en cours...";
+
+      try {
+        const ipClient = await recupererIpVisiteur();
+        const reponse = await fetch(URL_SCRIPT_LICENCES_ADMIN, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "client_connexion",
+            identifiant: identifiant,
+            motDePasse: motDePasse,
+            application: NOM_APPLICATION_COURANTE,
+            ipClient: ipClient
+          })
+        });
+        const brut = await reponse.json();
+        const estOk = Boolean(brut && (brut.ok === true || brut.succes === true));
+
+        if (!estOk) {
+          const msgErreur = (brut && (brut.erreur || brut.message)) || "Identifiant ou mot de passe incorrect.";
+          if (brut && (brut.code === "ABONNEMENT_EXPIRE" || brut.code === "COMPTE_SUSPENDU" || /expir|suspendu|limite.*ip/i.test(msgErreur))) {
+            const admin = brut.contactAdmin || {};
+            document.getElementById("titreEtatLicence").textContent = "Accès indisponible";
+            document.getElementById("messageEtatLicence").textContent = msgErreur;
+            document.getElementById("coordonneesSupportLicence").innerHTML =
+              "<strong>" + echapperHtml(admin.nomEditeur || "GRD Solutions Numériques / Support") + "</strong><br>" +
+              "Téléphone : " + echapperHtml(admin.telephone || "06 86 90 77 68") + "<br>" +
+              "E-mail : " + echapperHtml(admin.email || "grdjack@yahoo.fr") +
+              (brut.tarifApplique ? "<br>Tarif de référence : " + echapperHtml(String(brut.tarifApplique)) + " €" : "");
+            encart.classList.remove("hidden");
+          } else {
+            afficherNotification(msgErreur);
+          }
+          return;
+        }
+
+        const infos = brut.utilisateur || brut.client || { identifiant: identifiant };
+        sessionPraticien = {
+          identifiant: infos.identifiant || identifiant,
+          nomComplet: [infos.prenom, infos.nom].filter(Boolean).join(" ") || infos.identifiant || identifiant,
+          dateExpiration: infos.dateExpiration || "",
+          superUtilisateur: Boolean(infos.superUtilisateur)
+        };
+
+        activerEspacePraticien();
+      } catch (err) {
+        afficherNotification("Erreur de connexion : " + err.message);
+      } finally {
+        bouton.disabled = false;
+        bouton.textContent = "Se connecter";
+      }
+    }
+
+    function activerEspacePraticien() {
+      document.getElementById("ecranConnexionPraticien").classList.add("hidden");
+      document.getElementById("espacePraticienConnecte").classList.remove("hidden");
+      document.getElementById("boutonSynchroEntete").classList.remove("hidden");
+      document.getElementById("boutonDeconnexionApp").classList.remove("hidden");
+      document.getElementById("voyantSynchronisation").classList.remove("hidden");
+
+      const perso = obtenirPersonnalisation();
+      appliquerLogoEntete(perso.logoDataUrl);
+      document.getElementById("titreBandeauApp").innerText = perso.nomCabinet || ("Bilan Énergétique — " + sessionPraticien.nomComplet);
+      document.getElementById("sousTitreLicenceApp").innerText = sessionPraticien.superUtilisateur
+        ? "Accès Super Utilisateur (illimité)"
+        : (sessionPraticien.dateExpiration ? "Licence valide jusqu'au " + sessionPraticien.dateExpiration : "Licence active");
+
+      document.getElementById("champDate").valueAsDate = new Date();
+      chargerChampsPersonnalisation();
+      peuplerSelectPistes();
+      construireCartesChakrasSaisie();
+      actualiserListeDossiers();
+      actualiserVoyantSynchronisation();
+      synchroniserTousLesDossiers(false);
+    }
+
+    function deconnecterPraticien() {
+      sessionPraticien = null;
+      bilanCourant = null;
+      logoTemporaireDataUrl = "";
+      const champMdp = document.getElementById("champMotDePassePraticien");
+      champMdp.value = "";
+      champMdp.type = "password";
+      document.getElementById("iconeOeilBarre").classList.remove("hidden");
+      document.getElementById("iconeOeilOuvert").classList.add("hidden");
+      document.getElementById("logoEnteteApp").classList.add("hidden");
+      document.getElementById("espacePraticienConnecte").classList.add("hidden");
+      document.getElementById("boutonSynchroEntete").classList.add("hidden");
+      document.getElementById("boutonDeconnexionApp").classList.add("hidden");
+      document.getElementById("voyantSynchronisation").classList.add("hidden");
+      document.getElementById("ecranConnexionPraticien").classList.remove("hidden");
+    }
+
+    function obtenirPersonnalisation() {
+      const defaut = {
+        nomPraticien: (sessionPraticien && sessionPraticien.nomComplet) || "Praticien Bien-Être",
+        nomCabinet: "Espace Holistique & Bien-Être",
+        accroche: "Lecture énergétique, harmonisation & accompagnement",
+        lieuDefaut: "Cabinet / Salon",
+        adresseCabinet: "",
+        telephone: "",
+        siteWeb: "",
+        pageFacebook: "",
+        logoDataUrl: "",
+        pistes: PISTES_PAR_DEFAUT.slice(),
+        mentionEthique: MENTION_ETHIQUE_PAR_DEFAUT
+      };
+      return Object.assign(defaut, lireStockageLocal(clePraticien("personnalisation"), {}));
+    }
+
+    function obtenirUrlScriptPraticien() {
+      const cfg = lireStockageLocal(clePraticien("reglages_synchro"), {});
+      return String((cfg && cfg.urlScript) || "").trim();
+    }
+
+    function enregistrerUrlScriptPraticien(urlScript) {
+      ecrireStockageLocal(clePraticien("reglages_synchro"), { urlScript: String(urlScript || "").trim() });
+    }
+
+    function appliquerLogoEntete(dataUrl) {
+      const imgEntete = document.getElementById("logoEnteteApp");
+      if (!imgEntete) return;
+      if (dataUrl) {
+        imgEntete.src = dataUrl;
+        imgEntete.classList.remove("hidden");
+      } else {
+        imgEntete.src = "";
+        imgEntete.classList.add("hidden");
+      }
+    }
+
+    function mettreAJourApercuLogo(dataUrl) {
+      const imgApercu = document.getElementById("apercuLogoPerso");
+      const placeholder = document.getElementById("placeholderLogoPerso");
+      const btnSuppr = document.getElementById("boutonSupprimerLogo");
+      if (dataUrl) {
+        imgApercu.src = dataUrl;
+        imgApercu.classList.remove("hidden");
+        placeholder.classList.add("hidden");
+        btnSuppr.classList.remove("hidden");
+      } else {
+        imgApercu.src = "";
+        imgApercu.classList.add("hidden");
+        placeholder.classList.remove("hidden");
+        btnSuppr.classList.add("hidden");
+      }
+    }
+
+    function importerFichierLogo(event) {
+      const fichier = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!fichier) return;
+      if (!fichier.type || !fichier.type.startsWith("image/")) {
+        afficherNotification("Veuillez sélectionner un fichier image valide.");
+        return;
+      }
+      if (fichier.size > 1500000) {
+        afficherNotification("Image trop lourde (max 1,5 Mo conseillé).");
+        return;
+      }
+      const lecteur = new FileReader();
+      lecteur.onload = function(e) {
+        logoTemporaireDataUrl = String((e && e.target && e.target.result) || "");
+        mettreAJourApercuLogo(logoTemporaireDataUrl);
+        afficherNotification("Logo chargé. Cliquez sur « Enregistrer ma personnalisation » pour valider.");
+      };
+      lecteur.readAsDataURL(fichier);
+    }
+
+    function supprimerLogoPerso() {
+      logoTemporaireDataUrl = "";
+      const inputFichier = document.getElementById("champFichierLogo");
+      if (inputFichier) inputFichier.value = "";
+      mettreAJourApercuLogo("");
+    }
+
+    function chargerChampsPersonnalisation() {
+      const perso = obtenirPersonnalisation();
+      logoTemporaireDataUrl = perso.logoDataUrl || "";
+      mettreAJourApercuLogo(logoTemporaireDataUrl);
+
+      document.getElementById("persoNomPraticien").value = perso.nomPraticien || "";
+      document.getElementById("persoNomCabinet").value = perso.nomCabinet || "";
+      document.getElementById("persoAccroche").value = perso.accroche || "";
+      document.getElementById("persoLieuDefaut").value = perso.lieuDefaut || "";
+      document.getElementById("persoAdresseCabinet").value = perso.adresseCabinet || "";
+      document.getElementById("persoTelephone").value = perso.telephone || "";
+      document.getElementById("persoSiteWeb").value = perso.siteWeb || "";
+      document.getElementById("persoPageFacebook").value = perso.pageFacebook || "";
+      document.getElementById("persoPistesTexte").value = (perso.pistes || PISTES_PAR_DEFAUT).join("\n");
+      document.getElementById("persoMentionEthique").value = perso.mentionEthique || MENTION_ETHIQUE_PAR_DEFAUT;
+      document.getElementById("persoUrlScript").value = obtenirUrlScriptPraticien();
+
+      if (perso.lieuDefaut && !document.getElementById("champLieu").value.trim()) {
+        document.getElementById("champLieu").value = perso.lieuDefaut;
+      }
+    }
+
+    function peuplerSelectPistes() {
+      const perso = obtenirPersonnalisation();
+      const select = document.getElementById("champPisteAccompagnement");
+      const pistes = (perso.pistes && perso.pistes.length) ? perso.pistes : PISTES_PAR_DEFAUT;
+      select.innerHTML = pistes.map(function(piste) {
+        return '<option value="' + echapperHtml(piste) + '">' + echapperHtml(piste) + '</option>';
+      }).join("");
+    }
+
+    function enregistrerPersonnalisation() {
+      const pistesBrutes = document.getElementById("persoPistesTexte").value
+        .split("\n")
+        .map(function(l) { return l.trim(); })
+        .filter(Boolean);
+
+      const nouvellePerso = {
+        nomPraticien: document.getElementById("persoNomPraticien").value.trim() || (sessionPraticien ? sessionPraticien.nomComplet : "Praticien"),
+        nomCabinet: document.getElementById("persoNomCabinet").value.trim() || "Espace Bien-Être",
+        accroche: document.getElementById("persoAccroche").value.trim(),
+        lieuDefaut: document.getElementById("persoLieuDefaut").value.trim(),
+        adresseCabinet: document.getElementById("persoAdresseCabinet").value.trim(),
+        telephone: document.getElementById("persoTelephone").value.trim(),
+        siteWeb: document.getElementById("persoSiteWeb").value.trim(),
+        pageFacebook: document.getElementById("persoPageFacebook").value.trim(),
+        logoDataUrl: logoTemporaireDataUrl || "",
+        pistes: pistesBrutes.length ? pistesBrutes : PISTES_PAR_DEFAUT.slice(),
+        mentionEthique: document.getElementById("persoMentionEthique").value.trim() || MENTION_ETHIQUE_PAR_DEFAUT
+      };
+
+      ecrireStockageLocal(clePraticien("personnalisation"), nouvellePerso);
+      appliquerLogoEntete(nouvellePerso.logoDataUrl);
+      document.getElementById("titreBandeauApp").innerText = nouvellePerso.nomCabinet;
+      if (nouvellePerso.lieuDefaut) {
+        document.getElementById("champLieu").value = nouvellePerso.lieuDefaut;
+      }
+      peuplerSelectPistes();
+      if (bilanCourant) {
+        bilanCourant.profilPraticien = nouvellePerso;
+        afficherRapportComplet(bilanCourant);
+      }
+      afficherNotification("Personnalisation enregistrée.");
+    }
+
+    function enregistrerUrlScriptDepuisPersonnalisation() {
+      const url = document.getElementById("persoUrlScript").value.trim();
+      enregistrerUrlScriptPraticien(url);
+      actualiserVoyantSynchronisation();
+      if (bilanCourant) afficherRapportComplet(bilanCourant);
+      afficherNotification("URL du script enregistrée.");
+      synchroniserTousLesDossiers(true);
+    }
+
+    function copierScriptBilanGoogle() {
+      const texte = document.getElementById("modeleScriptBilanGoogle").value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texte).then(function() {
+          afficherNotification("Script Google Apps Script copié.");
+        }).catch(function() {
+          copieSecours(texte);
+        });
+      } else {
+        copieSecours(texte);
+      }
+    }
+
+    function copieSecours(texte) {
+      const temp = document.createElement("textarea");
+      temp.value = texte;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      afficherNotification("Copié dans le presse-papiers.");
+    }
+
+    function nettoyerSyntaxeFrancaise(texteBrut, modePrenom) {
+      if (!texteBrut || typeof texteBrut !== "string") return "";
+      let texte = texteBrut.trim();
+      if (!texte) return "";
+      texte = texte.replace(/\r\n?/g, "\n").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n");
+      texte = texte.replace(/[’‘`]/g, "'").replace(/\s*'\s*/g, "'");
+      if (modePrenom) {
+        return texte.toLowerCase().replace(/(^|[\s\-'])([a-zàâäéèêëîïôöùûüç])/g, function(_, sep, lettre) {
+          return sep + lettre.toUpperCase();
+        });
+      }
+      texte = texte.replace(/\s+([,.;:!?…])/g, "$1");
+      texte = texte.replace(/(^\s*|\n\s*|[.!?…]\s+)([a-zàâäéèêëîïôöùûüç])/g, function(_, prefixe, lettre) {
+        return prefixe + lettre.toUpperCase();
+      });
+      if (!/[.!?…»"]$/.test(texte)) texte += ".";
+      return texte;
+    }
+
+    function nettoyerTousLesTextesFormulaire(avecNotif) {
+      const p = document.getElementById("champPrenom");
+      const l = document.getElementById("champLieu");
+      const s = document.getElementById("champSyntheseRessenti");
+      if (p.value.trim()) p.value = nettoyerSyntaxeFrancaise(p.value, true);
+      if (l.value.trim()) l.value = nettoyerSyntaxeFrancaise(l.value, true);
+      if (s.value.trim()) s.value = nettoyerSyntaxeFrancaise(s.value, false);
+      REFERENTIEL_CHAKRAS.forEach(function(_, idx) {
+        const c = document.getElementById("commentaireChakra_" + idx);
+        if (c && c.value.trim()) c.value = nettoyerSyntaxeFrancaise(c.value, false);
+      });
+      if (avecNotif) afficherNotification("Textes nettoyés.");
+    }
+
+    function deduireEtatDepuisValeur(valeur) {
+      const n = parseInt(valeur, 10);
+      if (n < 30) return "Bloqué";
+      if (n < 50) return "Sous-actif";
+      if (n <= 80) return "Équilibré";
+      return "Suractif";
+    }
+
+    function obtenirStyleBadgeEtat(etat) {
+      if (etat === "Bloqué") return "background:#fee2e2; color:#991b1b;";
+      if (etat === "Sous-actif") return "background:#fef3c7; color:#92400e;";
+      if (etat === "Suractif") return "background:#ede9fe; color:#5b21b6;";
+      return "background:#dcfce7; color:#166534;";
+    }
+
+    function construireCartesChakrasSaisie() {
+      const conteneur = document.getElementById("conteneurChakrasSaisie");
+      conteneur.innerHTML = "";
+
+      REFERENTIEL_CHAKRAS.forEach(function(chakra, index) {
+        const etatDefaut = deduireEtatDepuisValeur(65);
+        const carte = document.createElement("div");
+        carte.className = "bg-white rounded-2xl p-4 shadow-sm border border-stone-200/80 space-y-3";
+        carte.style.borderLeft = "5px solid " + chakra.couleur;
+
+        const optionsPendule = SENS_PENDULE.map(function(sens) {
+          return '<option value="' + sens + '">' + sens + '</option>';
+        }).join("");
+
+        carte.innerHTML =
+          '<div class="flex items-center justify-between gap-2">' +
+            '<div>' +
+              '<h3 class="font-bold text-stone-800 text-sm flex items-center gap-2">' +
+                '<span class="w-3 h-3 rounded-full inline-block" style="background:' + chakra.couleur + '"></span>' +
+                chakra.nom +
+              '</h3>' +
+              '<p class="text-[11px] text-stone-400 italic">' + chakra.sanskrit + '</p>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5">' +
+              '<span id="badgeEtatChakra_' + index + '" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="' + obtenirStyleBadgeEtat(etatDefaut) + '">' + etatDefaut + '</span>' +
+              '<span id="valeurAvantChakra_' + index + '" class="text-sm font-bold px-2.5 py-0.5 rounded-lg" style="background:' + chakra.fondDoux + '; color:' + chakra.couleur + '">65 %</span>' +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<input id="curseurAvantChakra_' + index + '" type="range" min="0" max="100" step="5" value="65" oninput="actualiserCurseurChakra(' + index + ')">' +
+          '</div>' +
+          '<div class="' + (modeComparatifActif ? "" : "hidden") + ' pt-1 border-t border-dashed border-stone-200">' +
+            '<div class="flex justify-between text-[11px] text-emerald-700 font-semibold mb-1">' +
+              '<span>Après harmonisation</span>' +
+              '<span id="valeurApresChakra_' + index + '">80 %</span>' +
+            '</div>' +
+            '<input id="curseurApresChakra_' + index + '" type="range" min="0" max="100" step="5" value="80" oninput="actualiserCurseurChakra(' + index + ')">' +
+          '</div>' +
+          '<div class="pt-1 flex items-center justify-between gap-3">' +
+            '<label for="penduleChakra_' + index + '" class="text-[11px] text-stone-500 font-medium">Pendule :</label>' +
+            '<select id="penduleChakra_' + index + '" class="px-2.5 py-1.5 rounded-xl border border-stone-200 bg-stone-50 text-xs font-semibold text-stone-700">' + optionsPendule + '</select>' +
+          '</div>' +
+          '<textarea id="commentaireChakra_' + index + '" rows="2" placeholder="Ressenti ou note sur ce chakra..." class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50/70 text-xs text-stone-700"></textarea>';
+
+        conteneur.appendChild(carte);
+      });
+    }
+
+    function actualiserCurseurChakra(index) {
+      const valAvant = document.getElementById("curseurAvantChakra_" + index).value;
+      const valApres = document.getElementById("curseurApresChakra_" + index).value;
+      document.getElementById("valeurAvantChakra_" + index).innerText = valAvant + " %";
+      if (modeComparatifActif) {
+        document.getElementById("valeurApresChakra_" + index).innerText = valApres + " %";
+      }
+      const etatCalcule = deduireEtatDepuisValeur(modeComparatifActif ? valApres : valAvant);
+      const badge = document.getElementById("badgeEtatChakra_" + index);
+      badge.innerText = etatCalcule;
+      badge.setAttribute("style", obtenirStyleBadgeEtat(etatCalcule));
+    }
+
+    function definirModeComparatif(actif) {
+      modeComparatifActif = actif;
+      document.getElementById("boutonModeInstantane").className = !actif
+        ? "py-2 px-3 rounded-lg text-xs font-semibold bg-[#311d3f] text-white shadow-xs transition"
+        : "py-2 px-3 rounded-lg text-xs font-semibold text-stone-600 transition";
+      document.getElementById("boutonModeComparatif").className = actif
+        ? "py-2 px-3 rounded-lg text-xs font-semibold bg-[#311d3f] text-white shadow-xs transition"
+        : "py-2 px-3 rounded-lg text-xs font-semibold text-stone-600 transition";
+      construireCartesChakrasSaisie();
+    }
+
+    function reinitialiserFormulaire() {
+      const perso = obtenirPersonnalisation();
+      document.getElementById("champPrenom").value = "";
+      document.getElementById("champLieu").value = perso.lieuDefaut || "";
+      document.getElementById("champDate").valueAsDate = new Date();
+      document.getElementById("champSyntheseRessenti").value = "";
+      document.getElementById("curseurVitaliteGlobale").value = 65;
+      document.getElementById("affichageVitaliteGlobale").innerText = "65 %";
+      construireCartesChakrasSaisie();
+    }
+
+    function genererCodeBilan() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "LG-";
+      for (let i = 0; i < 4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+      return code;
+    }
+
+    function enregistrerEtGenererBilan() {
+      const champPrenom = document.getElementById("champPrenom");
+      if (!champPrenom.value.trim()) {
+        afficherNotification("Indiquez le prénom du visiteur.");
+        champPrenom.focus();
+        return;
+      }
+      nettoyerTousLesTextesFormulaire(false);
+
+      const perso = obtenirPersonnalisation();
+      const mesuresChakras = REFERENTIEL_CHAKRAS.map(function(chakra, index) {
+        const avant = parseInt(document.getElementById("curseurAvantChakra_" + index).value, 10);
+        const apres = parseInt(document.getElementById("curseurApresChakra_" + index).value, 10);
+        return {
+          identifiant: chakra.identifiant,
+          nom: chakra.nom,
+          sanskrit: chakra.sanskrit,
+          couleur: chakra.couleur,
+          avant: avant,
+          apres: modeComparatifActif ? apres : null,
+          etat: deduireEtatDepuisValeur(modeComparatifActif ? apres : avant),
+          pendule: document.getElementById("penduleChakra_" + index).value,
+          commentaire: document.getElementById("commentaireChakra_" + index).value.trim()
+        };
+      });
+
+      const nouveauBilan = {
+        identifiant: genererCodeBilan(),
+        praticienId: sessionPraticien ? sessionPraticien.identifiant : "",
+        dateCreation: new Date().toISOString(),
+        synchronise: false,
+        prenom: document.getElementById("champPrenom").value.trim(),
+        lieu: document.getElementById("champLieu").value.trim() || perso.lieuDefaut || "Cabinet / Salon",
+        dateSeance: document.getElementById("champDate").value,
+        modeComparatif: modeComparatifActif,
+        vitaliteGlobale: parseInt(document.getElementById("curseurVitaliteGlobale").value, 10),
+        syntheseRessenti: document.getElementById("champSyntheseRessenti").value.trim(),
+        pisteAccompagnement: document.getElementById("champPisteAccompagnement").value,
+        profilPraticien: perso,
+        chakras: mesuresChakras
+      };
+
+      bilanCourant = nouveauBilan;
+      sauvegarderBilanLocal(nouveauBilan);
+      afficherRapportComplet(nouveauBilan);
+      tenterSynchronisationUnique(nouveauBilan);
+      changerOnglet("rapport");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function genererSvgSilhouette(chakrasBilan) {
+      const posY = { couronne: 34, troisieme_oeil: 52, gorge: 82, coeur: 118, plexus: 156, sacre: 196, racine: 236 };
+      const cercles = chakrasBilan.map(function(c) {
+        const val = c.apres !== null ? c.apres : c.avant;
+        const r = 6 + (val / 100) * 6.5;
+        const y = posY[c.identifiant];
+        return '<circle cx="80" cy="' + y + '" r="' + (r + 4).toFixed(1) + '" fill="' + c.couleur + '" opacity="0.22" />' +
+               '<circle cx="80" cy="' + y + '" r="' + r.toFixed(1) + '" fill="' + c.couleur + '" stroke="#ffffff" stroke-width="1.8" />';
+      }).join("");
+
+      return '<svg viewBox="0 0 160 290" class="w-36 h-60">' +
+        '<path d="M80 28 C93 28 102 38 102 51 C102 64 93 74 80 74 C67 74 58 64 58 51 C58 38 67 28 80 28 Z" fill="#e7dfd5" />' +
+        '<path d="M52 86 C62 79 98 79 108 86 L128 155 C131 165 122 172 114 166 L102 132 L104 215 L138 252 C145 260 138 272 126 272 L34 272 C22 272 15 260 22 252 L56 215 L58 132 L46 166 C38 172 29 165 32 155 Z" fill="#e7dfd5" />' +
+        '<line x1="80" y1="35" x2="80" y2="255" stroke="#c69c53" stroke-width="1.5" stroke-dasharray="3 3" />' +
+        cercles + '</svg>';
+    }
+
+    function construireCarteDetailChakraRapport(chakraBilan, index) {
+      const ref = REFERENTIEL_CHAKRAS[index];
+      const valRef = chakraBilan.apres !== null ? chakraBilan.apres : chakraBilan.avant;
+      const conseil = valRef < 50 ? ref.conseils.bas : (valRef > 80 ? ref.conseils.haut : ref.conseils.equilibre);
+      const texteMesure = chakraBilan.apres !== null ? ("Avant : " + chakraBilan.avant + "% → Après : " + chakraBilan.apres + "%") : (chakraBilan.avant + "%");
+
+      return '<div class="rounded-2xl p-4 border border-stone-200/90 bg-white" style="border-left: 5px solid ' + chakraBilan.couleur + '">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">' +
+          '<div><h3 class="font-bold text-sm text-stone-800">' + echapperHtml(chakraBilan.nom) + ' <span class="text-xs font-normal text-stone-400">(' + echapperHtml(chakraBilan.sanskrit) + ')</span></h3>' +
+          '<p class="text-[11px] text-stone-500 italic">' + echapperHtml(ref.theme) + '</p></div>' +
+          '<div class="flex items-center gap-1.5 text-[11px] font-semibold">' +
+            '<span class="px-2.5 py-0.5 rounded-full" style="background:' + ref.fondDoux + '; color:' + chakraBilan.couleur + '">' + texteMesure + ' · ' + echapperHtml(chakraBilan.etat) + '</span>' +
+            '<span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">' + echapperHtml(chakraBilan.pendule) + '</span>' +
+          '</div>' +
+        '</div>' +
+        (chakraBilan.commentaire ? '<p class="text-xs text-stone-700 bg-[#f6efe2]/80 border-l-2 border-[#c69c53] p-2.5 rounded-r-xl mt-2"><strong>Note :</strong> ' + echapperHtml(chakraBilan.commentaire) + '</p>' : '') +
+        '<p class="text-xs text-stone-700 bg-[#faf8f5] p-2.5 rounded-xl mt-2"><strong class="text-[#311d3f]">Piste d\'harmonisation :</strong> ' + echapperHtml(conseil) + '</p>' +
+      '</div>';
+    }
+
+    function construireUrlPartage(id) {
+      const urlScript = obtenirUrlScriptPraticien();
+      if (urlScript) {
+        return urlScript + (urlScript.indexOf("?") >= 0 ? "&" : "?") + "id=" + encodeURIComponent(id);
+      }
+      return (window.location.origin + window.location.pathname) + "?id=" + encodeURIComponent(id);
+    }
+
+    function afficherRapportComplet(bilan) {
+      const perso = obtenirPersonnalisation();
+      if (perso.logoDataUrl && !(bilan.profilPraticien && bilan.profilPraticien.logoDataUrl)) {
+        bilan.profilPraticien = perso;
+      }
+      const profilAffiche = bilan.profilPraticien || perso;
+      document.getElementById("etiquetteIdentifiantRapport").innerText = bilan.identifiant;
+
+      const lienPartage = construireUrlPartage(bilan.identifiant);
+      const conteneurQr = document.getElementById("conteneurQrCode");
+      if (conteneurQr) {
+        conteneurQr.innerHTML = "";
+        conteneurQr.appendChild(genererCanvasQrCode(lienPartage, 184));
+      }
+
+      const texteLienQr = document.getElementById("texteLienQrActif");
+      if (texteLienQr) texteLienQr.innerText = lienPartage;
+
+      const pastilleSynchro = document.getElementById("pastilleStatutSynchro");
+      const msgQr = document.getElementById("messageConsigneQr");
+      const urlScript = obtenirUrlScriptPraticien();
+
+      if (pastilleSynchro) {
+        if (!urlScript) {
+          pastilleSynchro.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+          pastilleSynchro.innerText = "Script Google non configuré";
+          if (msgQr) msgQr.innerText = "Ajoutez l'URL de votre script Google Apps Script dans « 4. Personnalisation » pour activer l'ouverture sur le téléphone du visiteur.";
+        } else if (bilan.synchronise) {
+          pastilleSynchro.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+          pastilleSynchro.innerText = "✓ Synchronisé";
+          if (msgQr) msgQr.innerText = "Faites scanner ce QR code au visiteur : son rapport complet s'affiche directement sur son téléphone.";
+        } else {
+          pastilleSynchro.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+          pastilleSynchro.innerText = "Envoi / En attente synchro";
+          if (msgQr) msgQr.innerText = "Faites scanner ce QR code au visiteur. Si le réseau était faible, cliquez sur « ↻ Synchro Cloud » dès le retour du réseau.";
+        }
+      }
+
+      const lignesTableau = bilan.chakras.map(function(c) {
+        const valFin = c.apres !== null ? c.apres : c.avant;
+        return '<tr class="border-b border-stone-100 last:border-none">' +
+          '<td class="py-2 pr-2 font-semibold text-xs"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1.5" style="background:' + c.couleur + '"></span>' + echapperHtml(c.nom.replace("Chakra ", "").replace("du ", "").replace("de la ", "")) + '</td>' +
+          '<td class="py-2 px-1 text-xs">' + (c.apres !== null ? (c.avant + "% → <strong>" + c.apres + "%</strong>") : ("<strong>" + c.avant + "%</strong>")) + '</td>' +
+          '<td class="py-2 px-1 text-[11px] font-semibold">' + echapperHtml(c.etat) + '</td>' +
+          '<td class="py-2 pl-2 w-24"><div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:' + valFin + '%; background:' + c.couleur + '"></div></div></td>' +
+        '</tr>';
+      }).join("");
+
+      const urlSite = normaliserUrlExterne(profilAffiche.siteWeb);
+      const urlFb = normaliserUrlExterne(profilAffiche.pageFacebook);
+      const detailsCoordonnees = [
+        profilAffiche.adresseCabinet ? echapperHtml(profilAffiche.adresseCabinet) : "",
+        profilAffiche.telephone ? "Tél. : " + echapperHtml(profilAffiche.telephone) : ""
+      ].filter(Boolean).join(" · ");
+
+      const liensHtml = [
+        urlSite ? '<a href="' + echapperHtml(urlSite) + '" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-white text-[#311d3f] font-bold text-xs text-center shadow">Site web</a>' : "",
+        urlFb ? '<a href="' + echapperHtml(urlFb) + '" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-[#e2c285] text-[#311d3f] font-bold text-xs text-center shadow">Page Facebook</a>' : ""
+      ].filter(Boolean).join("");
+
+      const logoRapportHtml = profilAffiche.logoDataUrl
+        ? '<img src="' + profilAffiche.logoDataUrl + '" alt="Logo" class="w-14 h-14 rounded-2xl object-contain bg-white p-1.5 shrink-0 border border-stone-200/60">'
+        : "";
+
+      const logoMiniPageHtml = profilAffiche.logoDataUrl
+        ? '<img src="' + profilAffiche.logoDataUrl + '" alt="Logo" class="w-10 h-10 rounded-xl object-contain bg-white p-1 shrink-0 border border-stone-200">'
+        : "";
+
+      document.getElementById("conteneurPagesRapport").innerHTML =
+        '<article class="feuille-page bg-white rounded-3xl shadow-md border border-stone-200/90 overflow-hidden text-stone-800">' +
+          '<div class="bg-gradient-to-br from-[#311d3f] via-[#43234b] to-[#5a2b52] text-white p-6 sm:p-8">' +
+            '<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-white/15 pb-5">' +
+              '<div class="flex items-start sm:items-center gap-3.5">' +
+                logoRapportHtml +
+                '<div>' +
+                  '<p class="text-[11px] uppercase tracking-[0.2em] text-[#e2c285] font-semibold">' + echapperHtml(profilAffiche.nomCabinet || "Espace Bien-Être") + '</p>' +
+                  '<h1 class="police-titre text-3xl sm:text-4xl font-bold mt-0.5">Synthèse Énergétique</h1>' +
+                  '<p class="text-xs text-white/80 mt-1">' + echapperHtml(profilAffiche.accroche || "") + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="bg-white/10 rounded-2xl px-4 py-3 border border-white/15 text-xs space-y-1">' +
+                '<p><span class="text-white/60">Pour :</span> <strong class="text-sm text-[#f6e3ba]">' + echapperHtml(bilan.prenom) + '</strong></p>' +
+                '<p><span class="text-white/60">Date :</span> ' + formaterDateFrancaise(bilan.dateSeance) + '</p>' +
+                '<p><span class="text-white/60">Lieu :</span> ' + echapperHtml(bilan.lieu) + '</p>' +
+                '<p><span class="text-white/60">Réf. :</span> <span class="font-mono">' + echapperHtml(bilan.identifiant) + '</span></p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="pt-5 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">' +
+              '<div class="bg-white/10 rounded-2xl p-4 text-center">' +
+                '<p class="text-[11px] uppercase tracking-wider text-[#e2c285]">Vitalité Globale</p>' +
+                '<p class="police-titre text-4xl font-bold mt-1">' + bilan.vitaliteGlobale + ' %</p>' +
+              '</div>' +
+              '<div class="sm:col-span-2 bg-white/10 rounded-2xl p-4">' +
+                '<p class="text-[11px] uppercase tracking-wider text-[#e2c285] font-semibold mb-1">Synthèse du ressenti — ' + echapperHtml(profilAffiche.nomPraticien || "") + '</p>' +
+                '<p class="text-sm text-white/95 italic">« ' + echapperHtml(bilan.syntheseRessenti || "Lecture réalisée avec bienveillance pour soutenir votre équilibre actuel.") + ' »</p>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="p-6 sm:p-8 space-y-4">' +
+            '<h2 class="police-titre text-2xl font-bold text-[#311d3f] border-b border-stone-200 pb-2">01. Panorama des 7 centres énergétiques</h2>' +
+            '<div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center bg-[#faf8f5] p-4 rounded-2xl">' +
+              '<div class="md:col-span-4 flex flex-col items-center">' + genererSvgSilhouette(bilan.chakras) + '</div>' +
+              '<div class="md:col-span-8 overflow-x-auto"><table class="w-full text-left border-collapse"><tbody>' + lignesTableau + '</tbody></table></div>' +
+            '</div>' +
+            '<p class="text-[11px] text-stone-400 text-right">Page 1 / 3</p>' +
+          '</div>' +
+        '</article>' +
+
+        '<article class="feuille-page bg-white rounded-3xl shadow-md border border-stone-200/90 p-6 sm:p-8 space-y-4 text-stone-800">' +
+          '<div class="flex items-center justify-between gap-3 border-b border-stone-200 pb-3">' +
+            '<div class="flex items-center gap-3">' +
+              logoMiniPageHtml +
+              '<h2 class="police-titre text-2xl font-bold text-[#311d3f]">02. Lecture détaillée (1 / 2)</h2>' +
+            '</div>' +
+            '<span class="text-xs font-mono text-stone-400">' + echapperHtml(bilan.identifiant) + '</span>' +
+          '</div>' +
+          '<div class="space-y-3.5">' + bilan.chakras.slice(0, 4).map(function(c, i) { return construireCarteDetailChakraRapport(c, i); }).join("") + '</div>' +
+          '<p class="text-[11px] text-stone-400 text-right">Page 2 / 3</p>' +
+        '</article>' +
+
+        '<article class="feuille-page bg-white rounded-3xl shadow-md border border-stone-200/90 p-6 sm:p-8 space-y-4 text-stone-800">' +
+          '<div class="flex items-center justify-between gap-3 border-b border-stone-200 pb-3">' +
+            '<div class="flex items-center gap-3">' +
+              logoMiniPageHtml +
+              '<h2 class="police-titre text-2xl font-bold text-[#311d3f]">03. Lecture détaillée (2 / 2) &amp; Accompagnement</h2>' +
+            '</div>' +
+            '<span class="text-xs font-mono text-stone-400">' + echapperHtml(bilan.identifiant) + '</span>' +
+          '</div>' +
+          '<div class="space-y-3.5">' + bilan.chakras.slice(4, 7).map(function(c, i) { return construireCarteDetailChakraRapport(c, i + 4); }).join("") + '</div>' +
+          '<div class="bg-[#f6efe2] border-l-4 border-[#c69c53] rounded-r-2xl p-4">' +
+            '<p class="text-xs uppercase tracking-wider font-bold text-[#7a5821]">Piste d\'accompagnement suggérée</p>' +
+            '<p class="text-sm font-semibold text-stone-800 mt-1">' + echapperHtml(bilan.pisteAccompagnement) + '</p>' +
+          '</div>' +
+          '<footer class="pt-4 border-t border-stone-200 space-y-3">' +
+            '<div class="bg-[#311d3f] text-white rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+              '<div class="flex items-center gap-3">' +
+                logoRapportHtml +
+                '<div>' +
+                  '<p class="police-titre text-xl font-bold text-[#f6e3ba]">' + echapperHtml(profilAffiche.nomPraticien || "") + '</p>' +
+                  (detailsCoordonnees ? '<p class="text-xs text-white/85 mt-0.5">' + detailsCoordonnees + '</p>' : '') +
+                '</div>' +
+              '</div>' +
+              (liensHtml ? '<div class="flex flex-wrap gap-2 shrink-0">' + liensHtml + '</div>' : '') +
+            '</div>' +
+            '<p class="text-[10px] text-stone-500 bg-stone-50 p-3 rounded-xl">' + echapperHtml(profilAffiche.mentionEthique || MENTION_ETHIQUE_PAR_DEFAUT) + '</p>' +
+          '</footer>' +
+        '</article>';
+    }
+
+    function genererCanvasQrCode(texte, taillePixels) {
+      const matrice = construireMatriceQr(texte);
+      const taille = matrice.length;
+      const marge = 3;
+      const echelle = Math.max(3, Math.floor(taillePixels / (taille + marge * 2)));
+      const dim = (taille + marge * 2) * echelle;
+      const canvas = document.createElement("canvas");
+      canvas.width = dim;
+      canvas.height = dim;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, dim, dim);
+      ctx.fillStyle = "#311d3f";
+      for (let r = 0; r < taille; r++) {
+        for (let c = 0; c < taille; c++) {
+          if (matrice[r][c]) ctx.fillRect((c + marge) * echelle, (r + marge) * echelle, echelle, echelle);
+        }
+      }
+      return canvas;
+    }
+
+    function construireMatriceQr(texte) {
+      const octets = [];
+      for (let i = 0; i < texte.length; i++) {
+        const code = texte.charCodeAt(i);
+        octets.push(code < 128 ? code : 63);
+      }
+      const capacites = [0, 17, 32, 53, 78, 106, 134, 154, 192, 230, 271, 321, 367];
+      const codewordsTotaux = [0, 26, 44, 70, 100, 134, 172, 196, 242, 292, 346, 404, 466];
+      const eccParBloc = [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24];
+      const nombreBlocs = [0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4];
+
+      let version = 1;
+      while (version <= 12 && octets.length > capacites[version]) version++;
+      if (version > 12) version = 12;
+
+      const taille = version * 4 + 17;
+      const grille = Array.from({ length: taille }, function() { return new Array(taille).fill(0); });
+      const reserve = Array.from({ length: taille }, function() { return new Array(taille).fill(false); });
+
+      function placerFinder(ligne, col) {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const rr = ligne + dr, cc = col + dc;
+            if (rr >= 0 && rr < taille && cc >= 0 && cc < taille) {
+              const bord = (dr >= 0 && dr <= 6 && (dc === 0 || dc === 6)) || (dc >= 0 && dc <= 6 && (dr === 0 || dr === 6));
+              const centre = (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4);
+              grille[rr][cc] = (bord || centre) ? 1 : 0;
+              reserve[rr][cc] = true;
+            }
+          }
+        }
+      }
+      placerFinder(0, 0);
+      placerFinder(0, taille - 7);
+      placerFinder(taille - 7, 0);
+
+      const positionsAlignement = {
+        2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30],
+        6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42],
+        9: [6, 26, 46], 10: [6, 28, 50], 11: [6, 30, 54], 12: [6, 32, 58]
+      };
+      if (positionsAlignement[version]) {
+        const pos = positionsAlignement[version];
+        for (let a = 0; a < pos.length; a++) {
+          for (let b = 0; b < pos.length; b++) {
+            const ar = pos[a], ac = pos[b];
+            if (reserve[ar][ac]) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                grille[ar + dr][ac + dc] = (Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0)) ? 1 : 0;
+                reserve[ar + dr][ac + dc] = true;
+              }
+            }
+          }
+        }
+      }
+
+      for (let k = 8; k < taille - 8; k++) {
+        grille[6][k] = (k % 2 === 0) ? 1 : 0; reserve[6][k] = true;
+        grille[k][6] = (k % 2 === 0) ? 1 : 0; reserve[k][6] = true;
+      }
+
+      grille[taille - 8][8] = 1;
+      reserve[taille - 8][8] = true;
+      for (let i = 0; i < 9; i++) {
+        if (i !== 6) { reserve[8][i] = true; reserve[i][8] = true; }
+      }
+      for (let i = 0; i < 8; i++) {
+        reserve[8][taille - 1 - i] = true; reserve[taille - 1 - i][8] = true;
+      }
+
+      if (version >= 7) {
+        const infosVersion = {
+          7: 0x07c94, 8: 0x085bc, 9: 0x09a99, 10: 0x0a4d3, 11: 0x0bbf6, 12: 0x0c762
+        };
+        const codeVer = infosVersion[version] || 0;
+        for (let i = 0; i < 6; i++) {
+          for (let j = 0; j < 3; j++) {
+            const bitVer = (codeVer >> (i * 3 + j)) & 1;
+            grille[i][taille - 11 + j] = bitVer;
+            grille[taille - 11 + j][i] = bitVer;
+            reserve[i][taille - 11 + j] = true;
+            reserve[taille - 11 + j][i] = true;
+          }
+        }
+      }
+
+      const bits = [0, 1, 0, 0];
+      function addBits(val, len) { for (let b = len - 1; b >= 0; b--) bits.push((val >> b) & 1); }
+      const maxOctets = codewordsTotaux[version] - eccParBloc[version] * nombreBlocs[version];
+      const lenUtile = Math.min(octets.length, maxOctets - 2);
+      addBits(lenUtile, 8);
+      for (let i = 0; i < lenUtile; i++) addBits(octets[i], 8);
+      addBits(0, Math.min(4, maxOctets * 8 - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const mots = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let oct = 0;
+        for (let b = 0; b < 8; b++) oct = (oct << 1) | bits[i + b];
+        mots.push(oct);
+      }
+      const bourrage = [0xec, 0x11];
+      let idxB = 0;
+      while (mots.length < maxOctets) { mots.push(bourrage[idxB % 2]); idxB++; }
+
+      const expGf = new Array(512), logGf = new Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) { expGf[i] = x; logGf[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+      for (let i = 255; i < 512; i++) expGf[i] = expGf[i - 255];
+      function mulGf(a, b) { return (a === 0 || b === 0) ? 0 : expGf[logGf[a] + logGf[b]]; }
+      function genPoly(deg) {
+        let poly = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          const f = expGf[i];
+          for (let j = 0; j < poly.length; j++) { next[j] ^= poly[j]; next[j + 1] ^= mulGf(poly[j], f); }
+          poly = next;
+        }
+        return poly;
+      }
+      function calcEcc(bloc, nbE) {
+        const gen = genPoly(nbE);
+        const rem = bloc.concat(new Array(nbE).fill(0));
+        for (let i = 0; i < bloc.length; i++) {
+          const coef = rem[i];
+          if (coef !== 0) for (let j = 0; j < gen.length; j++) rem[i + j] ^= mulGf(gen[j], coef);
+        }
+        return rem.slice(bloc.length);
+      }
+
+      const nbB = nombreBlocs[version], nbE = eccParBloc[version];
+      const baseT = Math.floor(maxOctets / nbB);
+      const blocsD = [], blocsEcc = [];
+      let cur = 0;
+      for (let b = 0; b < nbB; b++) {
+        const t = baseT + (b >= nbB - (maxOctets % nbB) ? 1 : 0);
+        const sb = mots.slice(cur, cur + t); cur += t;
+        blocsD.push(sb); blocsEcc.push(calcEcc(sb, nbE));
+      }
+      const flux = [];
+      const maxL = Math.max.apply(null, blocsD.map(function(bl) { return bl.length; }));
+      for (let i = 0; i < maxL; i++) for (let b = 0; b < nbB; b++) if (i < blocsD[b].length) flux.push(blocsD[b][i]);
+      for (let i = 0; i < nbE; i++) for (let b = 0; b < nbB; b++) flux.push(blocsEcc[b][i]);
+
+      const fluxBits = [];
+      for (let i = 0; i < flux.length; i++) for (let b = 7; b >= 0; b--) fluxBits.push((flux[i] >> b) & 1);
+
+      let idxBit = 0, up = true;
+      for (let col = taille - 1; col >= 1; col -= 2) {
+        if (col === 6) col--;
+        for (let step = 0; step < taille; step++) {
+          const r = up ? (taille - 1 - step) : step;
+          for (let dc = 0; dc < 2; dc++) {
+            const c = col - dc;
+            if (!reserve[r][c]) {
+              let bit = idxBit < fluxBits.length ? fluxBits[idxBit++] : 0;
+              if ((r + c) % 2 === 0) bit ^= 1;
+              grille[r][c] = bit;
+            }
+          }
+        }
+        up = !up;
+      }
+
+      const infoFormat = 0x77c4, bitsFmt = [];
+      for (let i = 14; i >= 0; i--) bitsFmt.push((infoFormat >> i) & 1);
+      const c1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+      const c2 = [[taille-1,8],[taille-2,8],[taille-3,8],[taille-4,8],[taille-5,8],[taille-6,8],[taille-7,8],[8,taille-8],[8,taille-7],[8,taille-6],[8,taille-5],[8,taille-4],[8,taille-3],[8,taille-2],[8,taille-1]];
+      for (let i = 0; i < 15; i++) { grille[c1[i][0]][c1[i][1]] = bitsFmt[i]; grille[c2[i][0]][c2[i][1]] = bitsFmt[i]; }
+      return grille;
+    }
+
+    function obtenirTousLesBilans() {
+      return lireStockageLocal(clePraticien("bilans"), []);
+    }
+
+    function sauvegarderBilanLocal(bilan) {
+      const liste = obtenirTousLesBilans();
+      const idx = liste.findIndex(function(x) { return x.identifiant === bilan.identifiant; });
+      if (idx >= 0) liste[idx] = bilan; else liste.unshift(bilan);
+      ecrireStockageLocal(clePraticien("bilans"), liste);
+      actualiserListeDossiers();
+    }
+
+    function actualiserListeDossiers() {
+      const liste = obtenirTousLesBilans();
+      const compteur = document.getElementById("compteurDossiers");
+      if (compteur) compteur.innerText = liste.length;
+
+      const conteneur = document.getElementById("listeDossiersEnregistres");
+      if (!conteneur) return;
+
+      if (!liste.length) {
+        const aff = document.getElementById("compteurDossiersAffiches");
+        if (aff) aff.innerText = "0";
+        conteneur.innerHTML = '<p class="text-xs text-stone-400 py-6 col-span-2 text-center">Aucun bilan enregistré pour le moment.</p>';
+        return;
+      }
+
+      const champRecherche = document.getElementById("champRechercheDossier");
+      const selectStatut = document.getElementById("filtreStatutDossier");
+      const selectTri = document.getElementById("triDossiers");
+
+      const recherche = champRecherche ? champRecherche.value.trim().toLowerCase() : "";
+      const filtreStatut = selectStatut ? selectStatut.value : "TOUS";
+      const modeTri = selectTri ? selectTri.value : "date_desc";
+
+      let filtres = liste.filter(function(b) {
+        if (filtreStatut === "EN_ATTENTE" && b.synchronise) return false;
+        if (filtreStatut === "SYNCHRO" && !b.synchronise) return false;
+        if (recherche) {
+          const texte = [b.identifiant, b.prenom, b.lieu, b.dateSeance].join(" ").toLowerCase();
+          if (texte.indexOf(recherche) === -1) return false;
+        }
+        return true;
+      });
+
+      filtres.sort(function(a, b) {
+        if (modeTri === "prenom_asc") {
+          return String(a.prenom || "").localeCompare(String(b.prenom || ""), "fr", { sensitivity: "base" });
+        }
+        if (modeTri === "prenom_desc") {
+          return String(b.prenom || "").localeCompare(String(a.prenom || ""), "fr", { sensitivity: "base" });
+        }
+        const da = String(a.dateSeance || a.dateCreation || "");
+        const db = String(b.dateSeance || b.dateCreation || "");
+        if (modeTri === "date_asc") {
+          return da.localeCompare(db) || String(a.dateCreation || "").localeCompare(String(b.dateCreation || ""));
+        }
+        return db.localeCompare(da) || String(b.dateCreation || "").localeCompare(String(a.dateCreation || ""));
+      });
+
+      const aff = document.getElementById("compteurDossiersAffiches");
+      if (aff) aff.innerText = filtres.length;
+
+      if (!filtres.length) {
+        conteneur.innerHTML = '<p class="text-xs text-stone-400 py-6 col-span-2 text-center">Aucun dossier ne correspond au filtre ou à la recherche.</p>';
+        return;
+      }
+
+      conteneur.innerHTML = filtres.map(function(b) {
+        return '<div class="bg-white rounded-2xl p-3.5 shadow-sm border border-stone-200 flex items-center justify-between gap-3">' +
+          '<div onclick="ouvrirDossierEnregistre(\'' + echapperHtml(b.identifiant) + '\')" class="cursor-pointer flex-1">' +
+            '<div class="flex items-center gap-2 flex-wrap">' +
+              '<span class="font-mono text-xs font-bold text-[#311d3f]">' + echapperHtml(b.identifiant) + '</span>' +
+              '<span class="text-sm font-bold text-stone-800">' + echapperHtml(b.prenom) + '</span>' +
+              '<span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ' + (b.synchronise ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800") + '">' + (b.synchronise ? "Synchro OK" : "En attente") + '</span>' +
+            '</div>' +
+            '<p class="text-[11px] text-stone-500 mt-0.5">' + formaterDateFrancaise(b.dateSeance) + ' · ' + echapperHtml(b.lieu) + ' · Vitalité ' + b.vitaliteGlobale + '%</p>' +
+          '</div>' +
+          '<button type="button" onclick="ouvrirDossierEnregistre(\'' + echapperHtml(b.identifiant) + '\')" class="px-3 py-1.5 rounded-xl bg-[#f6efe2] text-[#7a5821] text-xs font-semibold">Ouvrir</button>' +
+        '</div>';
+      }).join("");
+    }
+
+    function ouvrirDossierEnregistre(id) {
+      const trouve = obtenirTousLesBilans().find(function(b) { return b.identifiant === id; });
+      if (!trouve) return;
+      bilanCourant = trouve;
+      afficherRapportComplet(trouve);
+      changerOnglet("rapport");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function tenterSynchronisationUnique(bilan) {
+      const urlScript = obtenirUrlScriptPraticien();
+      if (!urlScript || !navigator.onLine) return;
+      fetch(urlScript, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ bilans: [bilan] })
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (d && d.statut === "ok") {
+          bilan.synchronise = true;
+          sauvegarderBilanLocal(bilan);
+          if (d.urlFeuille) afficherLienGoogleSheet(d.urlFeuille);
+          if (bilanCourant && bilanCourant.identifiant === bilan.identifiant) afficherRapportComplet(bilan);
+          actualiserVoyantSynchronisation();
+        }
+      })
+      .catch(function() {});
+    }
+
+    function afficherLienGoogleSheet(url) {
+      const lien = document.getElementById("lienGoogleSheetPraticien");
+      if (lien && url) {
+        lien.href = url;
+        lien.classList.remove("hidden");
+      }
+    }
+
+    function synchroniserTousLesDossiers(avecNotif) {
+      const urlScript = obtenirUrlScriptPraticien();
+      if (!urlScript) {
+        if (avecNotif) {
+          afficherNotification("Renseignez l'URL de votre script Google Apps Script dans « 4. Personnalisation ».");
+        }
+        return;
+      }
+      if (!navigator.onLine) {
+        if (avecNotif) afficherNotification("Hors ligne : synchronisation reportée.");
+        return;
+      }
+      const liste = obtenirTousLesBilans();
+      const enAttente = liste.filter(function(b) { return !b.synchronise; });
+      const promessePost = enAttente.length
+        ? fetch(urlScript, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ bilans: enAttente })
+          }).then(function(r) { return r.json(); })
+        : Promise.resolve({ statut: "ok" });
+
+      promessePost.then(function(dPost) {
+        if (dPost && dPost.statut === "ok") {
+          if (dPost.urlFeuille) afficherLienGoogleSheet(dPost.urlFeuille);
+          enAttente.forEach(function(item) { item.synchronise = true; sauvegarderBilanLocal(item); });
+        }
+        const sep = urlScript.indexOf("?") >= 0 ? "&" : "?";
+        return fetch(urlScript + sep + "action=liste").then(function(r) { return r.json(); });
+      }).then(function(dGet) {
+        if (dGet && dGet.statut === "ok") {
+          if (dGet.urlFeuille) afficherLienGoogleSheet(dGet.urlFeuille);
+          if (Array.isArray(dGet.bilans)) fusionnerBilansDepuisCloud(dGet.bilans);
+        }
+        if (bilanCourant) {
+          const maj = obtenirTousLesBilans().find(function(b) { return b.identifiant === bilanCourant.identifiant; });
+          if (maj) { bilanCourant = maj; afficherRapportComplet(maj); }
+        }
+        actualiserVoyantSynchronisation();
+        if (avecNotif) afficherNotification("Synchronisation terminée.");
+      }).catch(function() {
+        if (avecNotif) afficherNotification("Impossible de joindre votre script Google Sheets.");
+      });
+    }
+
+    function fusionnerBilansDepuisCloud(bilansCloud) {
+      const locaux = obtenirTousLesBilans();
+      const carte = {};
+      locaux.forEach(function(b) { carte[b.identifiant] = b; });
+      bilansCloud.forEach(function(bc) {
+        if (!bc || !bc.identifiant) return;
+        bc.synchronise = true;
+        if (!carte[bc.identifiant] || carte[bc.identifiant].synchronise) carte[bc.identifiant] = bc;
+      });
+      const fusion = Object.keys(carte).map(function(k) { return carte[k]; });
+      fusion.sort(function(a, b) { return String(b.dateCreation || "").localeCompare(String(a.dateCreation || "")); });
+      ecrireStockageLocal(clePraticien("bilans"), fusion);
+      actualiserListeDossiers();
+    }
+
+    function exporterDossiersCsv() {
+      const liste = obtenirTousLesBilans();
+      if (!liste.length) { afficherNotification("Aucun dossier à exporter."); return; }
+      const entetes = ["Identifiant", "Date", "Lieu", "Prenom", "Vitalite", "Piste", "Synthese"];
+      const lignes = liste.map(function(b) {
+        return [b.identifiant, b.dateSeance, '"' + (b.lieu || "").replace(/"/g, '""') + '"', '"' + (b.prenom || "").replace(/"/g, '""') + '"', b.vitaliteGlobale + "%", '"' + (b.pisteAccompagnement || "").replace(/"/g, '""') + '"', '"' + (b.syntheseRessenti || "").replace(/"/g, '""') + '"'].join(";");
+      });
+      const blob = new Blob(["\uFEFF" + [entetes.join(";")].concat(lignes).join("\n")], { type: "text/csv;charset=utf-8;" });
+      const lien = document.createElement("a");
+      lien.href = URL.createObjectURL(blob);
+      lien.download = "bilans-energetiques-" + new Date().toISOString().slice(0, 10) + ".csv";
+      lien.click();
+    }
+
+    function changerOnglet(nom) {
+      const vues = {
+        saisie: ["vueSaisie", "boutonOngletSaisie"],
+        rapport: ["vueRapport", "boutonOngletRapport"],
+        dossiers: ["vueDossiers", "boutonOngletDossiers"],
+        personnalisation: ["vuePersonnalisation", "boutonOngletPersonnalisation"]
+      };
+      Object.keys(vues).forEach(function(k) {
+        const elVue = document.getElementById(vues[k][0]);
+        const elBtn = document.getElementById(vues[k][1]);
+        if (k === nom) {
+          elVue.classList.remove("hidden");
+          elBtn.classList.add("border-[#311d3f]", "text-[#311d3f]");
+          elBtn.classList.remove("border-transparent");
+        } else {
+          elVue.classList.add("hidden");
+          elBtn.classList.remove("border-[#311d3f]", "text-[#311d3f]");
+          elBtn.classList.add("border-transparent");
+        }
+      });
+    }
+
+    function copierLienPartage() {
+      if (!bilanCourant) return;
+      const lien = construireUrlPartage(bilanCourant.identifiant);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lien).catch(function() { copieSecours(lien); });
+      } else {
+        copieSecours(lien);
+      }
+      const lib = document.getElementById("libelleCopieLien");
+      lib.innerText = "Lien copié !";
+      setTimeout(function() { lib.innerText = "Copier le lien visiteur"; }, 2000);
+    }
+
+    function actualiserVoyantSynchronisation() {
+      const voyant = document.getElementById("voyantSynchronisation");
+      if (!voyant) return;
+      const urlScript = obtenirUrlScriptPraticien();
+      voyant.className = (navigator.onLine && urlScript)
+        ? "w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block mr-1"
+        : "w-2.5 h-2.5 rounded-full bg-amber-400 inline-block mr-1";
+    }
+
+    function formaterDateFrancaise(dateIso) {
+      if (!dateIso) return "—";
+      const m = dateIso.split("-");
+      return m.length === 3 ? (m[2] + "/" + m[1] + "/" + m[0]) : dateIso;
+    }
+
+    window.addEventListener("online", function() {
+      actualiserVoyantSynchronisation();
+      if (sessionPraticien) synchroniserTousLesDossiers(false);
+    });
+    window.addEventListener("offline", actualiserVoyantSynchronisation);
+  </script>
+</body>
+</html>
